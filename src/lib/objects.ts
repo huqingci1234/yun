@@ -1,4 +1,4 @@
-// ─── R2 access ────────────────────────────────────────────────────────
+// ─── Object storage access ────────────────────────────────────────────────────────
 //
 // One source of truth. Every read below comes from the bucket; every write
 // below writes only the bucket. The KV namespace holds sessions, site
@@ -6,6 +6,7 @@
 // metadata.
 
 import type { Env, FileMeta } from '../utils/types';
+import { getBucket, type StoredObject, type StoredPage } from './storage';
 import {
   ROOT,
   buildObjectKey,
@@ -34,7 +35,7 @@ export type ShareMap = Map<string, ShareSummary>;
 
 const EMPTY_SHARES: ShareMap = new Map();
 
-export function uploadedAtOf(object: R2Object): string {
+export function uploadedAtOf(object: StoredObject): string {
   const custom = object.customMetadata?.uploadedAt;
   if (custom) {
     const parsed = Date.parse(custom);
@@ -70,8 +71,8 @@ interface ListOptions {
   limit?: number;
 }
 
-function list(env: Env, options: ListOptions): Promise<R2Objects> {
-  return env.VAULT_BUCKET.list({
+function list(env: Env, options: ListOptions): Promise<StoredPage> {
+  return getBucket(env).list({
     prefix: options.prefix,
     delimiter: options.delimiter,
     cursor: options.cursor,
@@ -102,7 +103,7 @@ export async function listAll(env: Env): Promise<R2Object[]> {
  * The immediate children of one folder: files plus sub-folder paths.
  *
  * `delimiter: '/'` makes R2 do the grouping, so a folder with 400 sub-folders
- * costs one list call instead of 400 prefix checks. The cursor is R2's own,
+ * costs one list call instead of 400 prefix checks. The cursor is S3's own,
  * which keeps paging consistent with the delimiter.
  */
 export async function listDir(
@@ -206,7 +207,7 @@ export async function createFolderMarker(env: Env, folder: string): Promise<void
 }
 
 export async function deleteKeys(env: Env, keys: string[]): Promise<void> {
-  // R2 accepts at most 1000 keys per call.
+  // The storage adapter accepts at most 1000 keys per call.
   for (let i = 0; i < keys.length; i += 1000) {
     const batch = keys.slice(i, i + 1000);
     if (batch.length) await env.VAULT_BUCKET.delete(batch);
@@ -299,7 +300,7 @@ export function keyForFolder(folder: string, name: string): string {
 
 /**
  * Run tasks with a fixed concurrency, preserving order. Used for bulk copies
- * and heads: enough parallelism to hide R2 round-trips, few enough to stay
+ * and heads: enough parallelism to hide storage round-trips, few enough to stay
  * clear of subrequest limits.
  */
 export async function mapLimit<T, R>(
