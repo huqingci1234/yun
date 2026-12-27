@@ -8,10 +8,6 @@
   Your own file vault at the edge — no server to maintain, no database to run.
 </p>
 
-<p align="center">
-  <a href="https://deploy.workers.cloudflare.com/?url=https://github.com/zqs1qiwan/cloudvault">
-    <img src="https://deploy.workers.cloudflare.com/button" alt="Deploy to Cloudflare">
-  </a><br>
   <a href="https://github.com/zqs1qiwan/cloudvault/tags">
     <img src="docs/badges/release.svg" alt="Latest release">
   </a>
@@ -24,7 +20,7 @@
     <img src="docs/badges/license.svg" alt="MIT">
   </a>
   <br>
-  <img src="docs/badges/platform.svg" alt="Cloudflare Workers + R2">
+  <img src="docs/badges/platform.svg" alt="Cloudflare Workers + Neon Object Storage">
   <br>
   <a href="https://zqs1qiwan.github.io/cloudvault/">Documentation</a> ·
   <a href="https://zqs1qiwan.github.io/cloudvault/features/webdav">WebDAV</a> ·
@@ -63,7 +59,6 @@ Screenshots from a real demo instance: file management, public access, sharing, 
 CloudVault runs on Cloudflare's global edge. Infrastructure availability **100% inherits Cloudflare's SLA**; CloudVault adds no separate SLA and lowers none of its terms:
 
 - **Workers** — 99.99% SLO, per the [Cloudflare Workers SLA](https://www.cloudflare.com/workers-service-level-agreement/).
-- **R2** — 99.9% SLO, per the [Cloudflare R2 SLA](https://www.cloudflare.com/r2-service-level-agreement/).
 - **Business and contract customers** — Cloudflare's 100% uptime SLA applies through their Cloudflare agreement; see [Workers plans](https://workers.cloudflare.com/plans).
 
 ## What you get
@@ -111,7 +106,6 @@ npm install
 Create a private Neon Object Storage bucket named `cloudvault-files` and a credential with both `storage:read` and `storage:write` scopes. Then create the Cloudflare KV namespace:
 
 ```bash
-wrangler r2 bucket create cloudvault-files
 wrangler kv namespace create VAULT_KV
 ```
 
