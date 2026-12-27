@@ -170,7 +170,7 @@ export function makeEnv() {
   const kv = new FakeKV();
   const storage = new FakeStorage();
   const env = { VAULT_KV: kv, VAULT_BUCKET: storage } as unknown as Env;
-  return { env, kv, r2: storage };
+  return { env, kv, storage };
 }
 
 export function makeRequest(path: string, init: RequestInit = {}): Request {
