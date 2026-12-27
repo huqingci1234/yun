@@ -24,7 +24,7 @@ import { getSnapshot, invalidateSnapshot, listFolders, buildStats } from '../src
 import { FakeKV, FakeStorage, makeEnv } from './helpers/fakes';
 
 function envWith(bucket: FakeStorage, kv: FakeKV): Env {
-  return { VAULT_BUCKET: bucket, VAULT_KV: kv } as unknown as Env;
+  return { STORAGE_TEST_BUCKET: bucket, VAULT_KV: kv } as unknown as Env;
 }
 
 async function seed(bucket: FakeStorage, key: string, body = 'x', uploadedAt?: string) {
