@@ -2,15 +2,15 @@
   "name": "cloudvault",
   "version": "1.14.7",
   "license": "MIT",
-  "description": "Open-source private cloud storage for Cloudflare Workers + R2",
+  "description": "Open-source private cloud storage for Cloudflare Workers + Neon Object Storage",
   "keywords": [
     "cloudflare",
     "cloudflare-workers",
-    "r2",
     "webdav",
     "cloud-storage",
     "self-hosted",
-    "open-source"
+    "open-source",
+    "neon"
   ],
   "homepage": "https://github.com/zqs1qiwan/cloudvault#readme",
   "repository": {
@@ -23,10 +23,7 @@
   "cloudflare": {
     "bindings": {
       "VAULT_KV": {
-        "description": "KV namespace for accounts, sessions, share links and site settings. Cloudflare creates it during one-click deploy."
-      },
-      "VAULT_BUCKET": {
-        "description": "R2 bucket for file content. Cloudflare creates it during one-click deploy."
+        "description": "KV namespace for accounts, sessions, share links and site settings."
       }
     }
   },
