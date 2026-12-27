@@ -7,12 +7,6 @@ export interface Env extends Cloudflare.Env {
   ADMIN_PASSWORD?: string;
   /** Optional HMAC key for share-link cookies; falls back to a KV-held secret. */
   SESSION_SECRET?: string;
-  /** Neon S3-compatible Object Storage configuration. Credentials are Workers secrets. */
-  NEON_S3_ENDPOINT?: string;
-  NEON_S3_BUCKET?: string;
-  NEON_S3_REGION?: string;
-  NEON_S3_ACCESS_KEY_ID?: string;
-  NEON_S3_SECRET_ACCESS_KEY?: string;
 }
 
 // ─── File Metadata ────────────────────────────────────────────────────
