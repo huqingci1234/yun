@@ -18,14 +18,14 @@
   "kv_namespaces": [
     {
       "binding": "VAULT_KV",
-      "id": "dcbf16f1846c4aa19a53106ef6f6f1ed"
+      "id": "9599d6fecc3f48b7b32199334af3d8fc"
     }
   ],
   "observability": {
     "logs": {
-    	"enabled": true,
-    	"head_sampling_rate": 1,
-    	"invocation_logs": true
+      "enabled": true,
+      "head_sampling_rate": 1,
+      "invocation_logs": true
     },
     "enabled": true,
     "head_sampling_rate": 1
