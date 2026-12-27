@@ -28,6 +28,6 @@
     "ENVIRONMENT": "production",
     "NEON_S3_ENDPOINT": "https://br-dry-union-blg58scy.storage.c-17.us-east-1.aws.neon.tech",
     "NEON_S3_BUCKET": "cloudvault-files",
-    "NEON_S3_REGION": "us-east-1",\n    "NEON_S3_ENDPOINT": "https://br-dry-union-blg58scy.storage.c-17.us-east-1.aws.neon.tech",\n    "NEON_S3_BUCKET": "cloudvault-files",\n    "NEON_S3_REGION": "us-east-1"
+    "NEON_S3_REGION": "us-east-1"
   }
 }
