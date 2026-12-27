@@ -3,7 +3,7 @@
 // They deliberately implement the same shapes the real bindings do, including
 // `delimiter` grouping and cursors, because half the point of these tests is
 // that the production code no longer maintains its own index: if the fake is
-// laxer than R2, the tests would pass while the deployed app breaks.
+// laxer than object storage, the tests would pass while the deployed app breaks.
 
 import type { Env } from '../../src/utils/types';
 
@@ -57,7 +57,7 @@ function digest(bytes: Uint8Array): string {
   return (hash >>> 0).toString(16).padStart(8, '0').repeat(4);
 }
 
-export class FakeR2 {
+export class FakeStorage {
   readonly objects = new Map<string, StoredObject>();
   private clock = Date.parse('2026-01-01T00:00:00.000Z');
 
@@ -125,7 +125,7 @@ export class FakeR2 {
   }
 
   /**
-   * Mirrors R2's list semantics for the fields used in this project: prefix
+   * Mirrors object storage's list semantics for the fields used in this project: prefix
    * filtering, `delimiter` grouping and a resumable cursor.
    */
   async list(options: {
@@ -168,9 +168,9 @@ export class FakeR2 {
 
 export function makeEnv() {
   const kv = new FakeKV();
-  const r2 = new FakeR2();
-  const env = { VAULT_KV: kv, VAULT_BUCKET: r2 } as unknown as Env;
-  return { env, kv, r2 };
+  const storage = new FakeStorage();
+  const env = { VAULT_KV: kv, STORAGE_TEST_BUCKET: storage } as unknown as Env;
+  return { env, kv, storage };
 }
 
 export function makeRequest(path: string, init: RequestInit = {}): Request {

@@ -4,14 +4,10 @@
     <source media="(prefers-color-scheme: light)" srcset="public/brand/cloudvault-lockup-light.svg">
     <img alt="CloudVault" src="public/brand/cloudvault-lockup-light.svg" width="520">
   </picture><br>
-  <strong>Open-source private cloud storage for Cloudflare Workers + R2.</strong><br>
+  <strong>Open-source private cloud storage for Cloudflare Workers + Neon Object Storage.</strong><br>
   Your own file vault at the edge — no server to maintain, no database to run.
 </p>
 
-<p align="center">
-  <a href="https://deploy.workers.cloudflare.com/?url=https://github.com/zqs1qiwan/cloudvault">
-    <img src="https://deploy.workers.cloudflare.com/button" alt="Deploy to Cloudflare">
-  </a><br>
   <a href="https://github.com/zqs1qiwan/cloudvault/tags">
     <img src="docs/badges/release.svg" alt="Latest release">
   </a>
@@ -24,7 +20,7 @@
     <img src="docs/badges/license.svg" alt="MIT">
   </a>
   <br>
-  <img src="docs/badges/platform.svg" alt="Cloudflare Workers + R2">
+  <img src="docs/badges/platform.svg" alt="Cloudflare Workers + Neon Object Storage">
   <br>
   <a href="https://zqs1qiwan.github.io/cloudvault/">Documentation</a> ·
   <a href="https://zqs1qiwan.github.io/cloudvault/features/webdav">WebDAV</a> ·
@@ -32,7 +28,7 @@
   <strong>English</strong>
 </p>
 
-CloudVault is an open-source private cloud drive built on Cloudflare Workers and R2. The Worker serves the app, handles authentication, share links and WebDAV; R2 stores file bytes; KV stores accounts, site settings and the share signing key. Upload, organize and preview files, publish password-protected links or a guest folder, and mount the same vault on your desktop — with English and Chinese UI and light and dark themes.
+CloudVault is an open-source private cloud drive built on Cloudflare Workers and Neon Object Storage. The Worker serves the app, handles authentication, share links and WebDAV; Neon Object Storage stores file bytes; KV stores accounts, site settings and the share signing key. Upload, organize and preview files, publish password-protected links or a guest folder, and mount the same vault on your desktop — with English and Chinese UI and light and dark themes.
 
 ## Preview
 
@@ -63,7 +59,6 @@ Screenshots from a real demo instance: file management, public access, sharing, 
 CloudVault runs on Cloudflare's global edge. Infrastructure availability **100% inherits Cloudflare's SLA**; CloudVault adds no separate SLA and lowers none of its terms:
 
 - **Workers** — 99.99% SLO, per the [Cloudflare Workers SLA](https://www.cloudflare.com/workers-service-level-agreement/).
-- **R2** — 99.9% SLO, per the [Cloudflare R2 SLA](https://www.cloudflare.com/r2-service-level-agreement/).
 - **Business and contract customers** — Cloudflare's 100% uptime SLA applies through their Cloudflare agreement; see [Workers plans](https://workers.cloudflare.com/plans).
 
 ## What you get
@@ -74,7 +69,7 @@ CloudVault runs on Cloudflare's global edge. Infrastructure availability **100% 
 - **WebDAV** — mount CloudVault as a network drive with rclone, Finder, Explorer or Cyberduck.
 - **Previews** — images, video, audio, PDF, Markdown and code in the browser.
 - **Two themes, two languages** — dark and light mode; English and Chinese with an instant switch.
-- **Edge-native** — one Worker, one R2 bucket, one KV namespace; no VM or SQL database.
+- **Edge-native** — one Worker, one Neon Object Storage bucket, one KV namespace; no VM or SQL database.
 - **Private by default** — a single vault for your accounts, no public sign-up.
 - **Your brand** — custom site name, logo and favicon from the admin settings.
 
@@ -83,7 +78,7 @@ CloudVault runs on Cloudflare's global edge. Infrastructure availability **100% 
 | Piece | Job |
 | --- | --- |
 | Cloudflare Worker | App, auth, share links, WebDAV |
-| R2 | File bytes |
+| Neon Object Storage | File bytes |
 | KV | Accounts, site settings, share signing key |
 
 ## Security
@@ -96,11 +91,11 @@ CloudVault runs on Cloudflare's global edge. Infrastructure availability **100% 
 
 ### One-click
 
-Use the **Deploy to Cloudflare** button above. Cloudflare clones this repository into your GitHub account, creates the R2 bucket and KV namespace, and deploys the Worker. When it finishes, open `/setup` to create the first administrator account.
+The upstream one-click template provisions R2 and is not compatible with this Neon build. Follow the manual steps below.
 
 ### Manual
 
-**Requirements:** Node.js 20.19+, Wrangler 4+, a Cloudflare account with R2 enabled.
+**Requirements:** Node.js 20.19+, Wrangler 4+, a Cloudflare Workers account and a Neon project with a private Object Storage bucket.
 
 ```bash
 git clone https://github.com/zqs1qiwan/cloudvault.git
@@ -108,14 +103,13 @@ cd cloudvault
 npm install
 ```
 
-Create the two Cloudflare resources:
+Create a private Neon Object Storage bucket named `cloudvault-files` and a credential with both `storage:read` and `storage:write` scopes. Then create the Cloudflare KV namespace:
 
 ```bash
-wrangler r2 bucket create cloudvault-files
 wrangler kv namespace create VAULT_KV
 ```
 
-Copy the config template and fill in your account ID and the KV namespace ID printed above:
+Copy the config template and fill in your account ID and KV namespace ID, then set the Neon endpoint, bucket and region:
 
 ```bash
 cp wrangler.example.jsonc wrangler.jsonc
@@ -127,7 +121,7 @@ Deploy:
 npm run deploy
 ```
 
-Open the Workers URL. CloudVault redirects to `/setup`, where you create the first administrator account. The setup page closes automatically after that account exists.
+Before deployment, add the Neon credential as Worker secrets with `wrangler secret put NEON_S3_ACCESS_KEY_ID` and `wrangler secret put NEON_S3_SECRET_ACCESS_KEY`. Never commit these secrets. Then open the Workers URL and visit `/setup` to create the first administrator account.
 
 No `ADMIN_PASSWORD` secret is required. `SESSION_SECRET` is optional: the share-link signing key is generated and stored in KV on first use.
 

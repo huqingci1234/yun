@@ -1,4 +1,4 @@
-// ─── R2 access ────────────────────────────────────────────────────────
+// ─── Object storage access ────────────────────────────────────────────────────────
 //
 // One source of truth. Every read below comes from the bucket; every write
 // below writes only the bucket. The KV namespace holds sessions, site
@@ -6,6 +6,7 @@
 // metadata.
 
 import type { Env, FileMeta } from '../utils/types';
+import { getBucket, type StoredObject, type StoredPage } from './storage';
 import {
   ROOT,
   buildObjectKey,
@@ -34,7 +35,7 @@ export type ShareMap = Map<string, ShareSummary>;
 
 const EMPTY_SHARES: ShareMap = new Map();
 
-export function uploadedAtOf(object: R2Object): string {
+export function uploadedAtOf(object: StoredObject): string {
   const custom = object.customMetadata?.uploadedAt;
   if (custom) {
     const parsed = Date.parse(custom);
@@ -43,7 +44,7 @@ export function uploadedAtOf(object: R2Object): string {
   return object.uploaded.toISOString();
 }
 
-export function metaFromObject(object: R2Object, shares: ShareMap = EMPTY_SHARES): FileMeta {
+export function metaFromObject(object: StoredObject, shares: ShareMap = EMPTY_SHARES): FileMeta {
   const key = object.key;
   const name = nameOf(key);
   const share = shares.get(key);
@@ -70,8 +71,8 @@ interface ListOptions {
   limit?: number;
 }
 
-function list(env: Env, options: ListOptions): Promise<R2Objects> {
-  return env.VAULT_BUCKET.list({
+function list(env: Env, options: ListOptions): Promise<StoredPage> {
+  return getBucket(env).list({
     prefix: options.prefix,
     delimiter: options.delimiter,
     cursor: options.cursor,
@@ -81,7 +82,7 @@ function list(env: Env, options: ListOptions): Promise<R2Objects> {
 }
 
 /** Every object in the bucket, one page at a time, without holding them all. */
-export async function scanObjects(env: Env, visit: (objects: R2Object[]) => void): Promise<void> {
+export async function scanObjects(env: Env, visit: (objects: StoredObject[]) => void): Promise<void> {
   let cursor: string | undefined;
   for (;;) {
     const page = await list(env, { cursor });
@@ -92,8 +93,8 @@ export async function scanObjects(env: Env, visit: (objects: R2Object[]) => void
 }
 
 /** Every object in the bucket, materialised. Only for callers that need them all. */
-export async function listAll(env: Env): Promise<R2Object[]> {
-  const objects: R2Object[] = [];
+export async function listAll(env: Env): Promise<StoredObject[]> {
+  const objects: StoredObject[] = [];
   await scanObjects(env, (page) => { objects.push(...page); });
   return objects;
 }
@@ -101,15 +102,15 @@ export async function listAll(env: Env): Promise<R2Object[]> {
 /**
  * The immediate children of one folder: files plus sub-folder paths.
  *
- * `delimiter: '/'` makes R2 do the grouping, so a folder with 400 sub-folders
- * costs one list call instead of 400 prefix checks. The cursor is R2's own,
+ * `delimiter: '/'` makes S3 do the grouping, so a folder with 400 sub-folders
+ * costs one list call instead of 400 prefix checks. The cursor is S3's own,
  * which keeps paging consistent with the delimiter.
  */
 export async function listDir(
   env: Env,
   folder: string,
   options: { cursor?: string; limit?: number } = {},
-): Promise<{ objects: R2Object[]; folders: string[]; cursor: string | null }> {
+): Promise<{ objects: StoredObject[]; folders: string[]; cursor: string | null }> {
   const normalized = normalizeFolder(folder);
   const prefix = folderPrefix(normalized);
   const page = await list(env, {
@@ -133,10 +134,10 @@ export async function listDir(
 }
 
 /** All files directly inside a folder, all pages, markers removed. */
-export async function listAllInFolder(env: Env, folder: string): Promise<R2Object[]> {
+export async function listAllInFolder(env: Env, folder: string): Promise<StoredObject[]> {
   const normalized = normalizeFolder(folder);
   const prefix = folderPrefix(normalized);
-  const objects: R2Object[] = [];
+  const objects: StoredObject[] = [];
   let cursor: string | undefined;
   for (;;) {
     const page = await list(env, { prefix, cursor });
@@ -152,12 +153,12 @@ export async function listAllInFolder(env: Env, folder: string): Promise<R2Objec
   }
 }
 
-export function headObject(env: Env, key: string): Promise<R2Object | null> {
-  return env.VAULT_BUCKET.head(key);
+export function headObject(env: Env, key: string): Promise<StoredObject | null> {
+  return getBucket(env).head(key);
 }
 
 export async function objectExists(env: Env, key: string): Promise<boolean> {
-  return (await env.VAULT_BUCKET.head(key)) !== null;
+  return (await getBucket(env).head(key)) !== null;
 }
 
 /**
@@ -168,7 +169,7 @@ export async function objectExists(env: Env, key: string): Promise<boolean> {
 export async function folderExists(env: Env, folder: string): Promise<boolean> {
   const normalized = normalizeFolder(folder);
   if (normalized === ROOT) return true;
-  const marker = await env.VAULT_BUCKET.head(folderMarkerKey(normalized));
+  const marker = await getBucket(env).head(folderMarkerKey(normalized));
   if (marker) return true;
   const page = await list(env, { prefix: `${normalized}/`, limit: 1 });
   return page.objects.length > 0 || (page.delimitedPrefixes?.length ?? 0) > 0;
@@ -179,18 +180,18 @@ export interface PutOptions {
   uploadedAt?: string;
 }
 
-export type R2PutValue = ReadableStream | ArrayBuffer | ArrayBufferView | string | Blob | null;
+export type S3PutValue = ReadableStream | ArrayBuffer | ArrayBufferView | string | Blob | null;
 
 export function putObject(
   env: Env,
   key: string,
-  body: R2PutValue,
+  body: S3PutValue,
   options: PutOptions = {},
-): Promise<R2Object | null> {
+): Promise<StoredObject | null> {
   const contentType = options.contentType || getMimeType(nameOf(key));
   // The disposition is decided at serve time, so it is not baked into the
   // object: the same bytes are served as attachment and as inline.
-  return env.VAULT_BUCKET.put(key, body, {
+  return getBucket(env).put(key, body, {
     httpMetadata: { contentType },
     customMetadata: { uploadedAt: options.uploadedAt ?? new Date().toISOString() },
   });
@@ -199,17 +200,17 @@ export function putObject(
 /** Create the marker that lets an otherwise empty folder exist in a flat store. */
 export async function createFolderMarker(env: Env, folder: string): Promise<void> {
   const normalized = normalizeFolder(folder);
-  await env.VAULT_BUCKET.put(folderMarkerKey(normalized), null, {
+  await getBucket(env).put(folderMarkerKey(normalized), null, {
     httpMetadata: { contentType: 'application/x-directory' },
     customMetadata: { uploadedAt: new Date().toISOString() },
   });
 }
 
 export async function deleteKeys(env: Env, keys: string[]): Promise<void> {
-  // R2 accepts at most 1000 keys per call.
+  // The storage adapter accepts at most 1000 keys per call.
   for (let i = 0; i < keys.length; i += 1000) {
     const batch = keys.slice(i, i + 1000);
-    if (batch.length) await env.VAULT_BUCKET.delete(batch);
+    if (batch.length) await getBucket(env).delete(batch);
   }
 }
 
@@ -227,7 +228,7 @@ export async function listKeysUnder(env: Env, folder: string): Promise<string[]>
 }
 
 /**
- * Server-side copy: R2 has no copy API, so the bytes go through the Worker -
+ * Server-side copy: S3 has no copy API, so the bytes go through the Worker -
  * but streamed, never buffered, which keeps memory flat regardless of size.
  */
 export async function copyObject(
@@ -236,9 +237,9 @@ export async function copyObject(
   to: string,
   options: { contentType?: string; uploadedAt?: string } = {},
 ): Promise<boolean> {
-  const source = await env.VAULT_BUCKET.get(from);
+  const source = await getBucket(env).get(from);
   if (!source) return false;
-  const written = await env.VAULT_BUCKET.put(to, source.body, {
+  const written = await getBucket(env).put(to, source.body, {
     httpMetadata: {
       contentType: options.contentType || source.httpMetadata?.contentType || getMimeType(nameOf(to)),
     },
@@ -299,7 +300,7 @@ export function keyForFolder(folder: string, name: string): string {
 
 /**
  * Run tasks with a fixed concurrency, preserving order. Used for bulk copies
- * and heads: enough parallelism to hide R2 round-trips, few enough to stay
+ * and heads: enough parallelism to hide storage round-trips, few enough to stay
  * clear of subrequest limits.
  */
 export async function mapLimit<T, R>(

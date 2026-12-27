@@ -10,12 +10,6 @@
     "not_found_handling": "none",
     "run_worker_first": ["/", "/admin", "/api/*", "/s/*", "/login", "/auth/*"]
   },
-  "r2_buckets": [
-    {
-      "binding": "VAULT_BUCKET",
-      "bucket_name": "cloudvault-files"
-    }
-  ],
   "kv_namespaces": [
     {
       "binding": "VAULT_KV",
@@ -32,6 +26,9 @@
     "head_sampling_rate": 1
   },
   "vars": {
-    "ENVIRONMENT": "production"
+    "ENVIRONMENT": "production",
+    "NEON_S3_ENDPOINT": "https://YOUR_BRANCH_ID.storage.YOUR_CELL.YOUR_REGION.aws.neon.tech",
+    "NEON_S3_BUCKET": "cloudvault-files",
+    "NEON_S3_REGION": "us-east-1"
   }
 }

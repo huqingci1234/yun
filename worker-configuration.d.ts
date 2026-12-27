@@ -3,9 +3,13 @@
 // Runtime types generated with workerd@1.20260910.1 2026-09-11 nodejs_compat
 interface __BaseEnv_Env {
 	VAULT_KV: KVNamespace;
-	VAULT_BUCKET: R2Bucket;
 	ASSETS: Fetcher;
 	ENVIRONMENT: "production";
+	NEON_S3_ENDPOINT: string;
+	NEON_S3_BUCKET: string;
+	NEON_S3_REGION: string;
+	NEON_S3_ACCESS_KEY_ID: string;
+	NEON_S3_SECRET_ACCESS_KEY: string;
 }
 declare namespace Cloudflare {
 	interface GlobalProps {

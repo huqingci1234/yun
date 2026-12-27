@@ -1,10 +1,11 @@
 // ─── Files API ────────────────────────────────────────────────────────
 //
-// Every handler here talks to R2 directly. There is no index to read, no index
+// Every handler uses the configured object-storage adapter. There is no index to read, no index
 // to repair, and no row that can disagree with the bytes: a listing is a
 // `list()` on a prefix, a file is a `head()` on its key.
 
 import type { Env, FileMeta } from '../utils/types';
+import { getBucket } from '../lib/storage';
 import {
   ROOT,
   buildObjectKey,
@@ -155,7 +156,7 @@ export async function handleFileMeta(url: URL, env: Env): Promise<Response> {
 export async function handleDownload(url: URL, request: Request, env: Env): Promise<Response> {
   try {
     const key = keyFromClient(url.searchParams.get('key'));
-    const response = await serveObject(request, env.VAULT_BUCKET, key, {
+    const response = await serveObject(request, getBucket(env), key, {
       name: nameOf(key),
       disposition: 'attachment',
       cacheControl: 'private, max-age=0',
@@ -169,7 +170,7 @@ export async function handleDownload(url: URL, request: Request, env: Env): Prom
 export async function handlePreview(url: URL, request: Request, env: Env): Promise<Response> {
   try {
     const key = keyFromClient(url.searchParams.get('key'));
-    const response = await serveObject(request, env.VAULT_BUCKET, key, {
+    const response = await serveObject(request, getBucket(env), key, {
       name: nameOf(key),
       disposition: 'inline',
       cacheControl: 'private, max-age=3600',
@@ -183,7 +184,7 @@ export async function handlePreview(url: URL, request: Request, env: Env): Promi
 export async function handleThumbnail(url: URL, request: Request, env: Env): Promise<Response> {
   try {
     const key = keyFromClient(url.searchParams.get('key'));
-    const response = await serveObject(request, env.VAULT_BUCKET, key, {
+    const response = await serveObject(request, getBucket(env), key, {
       name: nameOf(key),
       disposition: 'inline',
       // The bytes are immutable for a given ETag, so edge and browser caches
@@ -215,7 +216,7 @@ export async function handleRename(request: Request, env: Env): Promise<Response
     if (await objectExists(env, to)) return error('A file with that name already exists', 409);
     if (!(await copyObject(env, from, to))) return error('File not found', 404);
 
-    await env.VAULT_BUCKET.delete(from);
+    await getBucket(env).delete(from);
     await retargetShares(env, from, to);
     invalidateSnapshot(env);
     return json(await metaForKey(env, to));
@@ -272,7 +273,7 @@ export async function handleMove(request: Request, env: Env): Promise<Response> 
         failures.push(nameOf(move.from));
         return;
       }
-      await env.VAULT_BUCKET.delete(move.from);
+      await getBucket(env).delete(move.from);
       await retargetShares(env, move.from, move.to);
     });
 
@@ -321,7 +322,7 @@ export async function handleZip(request: Request, env: Env): Promise<Response> {
     name: entryNames[index],
     size: meta.size,
     modified: new Date(meta.uploadedAt),
-    open: async () => (await env.VAULT_BUCKET.get(meta.key))?.body ?? null,
+    open: async () => (await getBucket(env).get(meta.key))?.body ?? null,
   }));
 
   const stamp = new Date().toISOString().slice(0, 10).replace(/-/g, '');
@@ -376,7 +377,7 @@ async function createMultipart(request: Request, env: Env): Promise<Response> {
   }
 
   const contentType = request.headers.get('Content-Type') || undefined;
-  const upload = await env.VAULT_BUCKET.createMultipartUpload(key, {
+  const upload = await getBucket(env).createMultipartUpload(key, {
     httpMetadata: contentType ? { contentType } : undefined,
     customMetadata: { uploadedAt: new Date().toISOString() },
   });
@@ -391,7 +392,7 @@ async function uploadPart(request: Request, url: URL, env: Env): Promise<Respons
     const partNumber = Number(url.searchParams.get('partNumber'));
     if (!uploadId || !Number.isInteger(partNumber) || partNumber < 1) throw new Error('Invalid part request');
 
-    const upload = env.VAULT_BUCKET.resumeMultipartUpload(key, uploadId);
+    const upload = getBucket(env).resumeMultipartUpload(key, uploadId);
     const part = await upload.uploadPart(partNumber, request.body as ReadableStream);
     return json({ partNumber: part.partNumber, etag: part.etag });
   } catch (err) {
@@ -417,7 +418,7 @@ async function completeMultipart(request: Request, env: Env): Promise<Response> 
       etag: String((part as { etag: unknown }).etag),
     }));
 
-    const upload = env.VAULT_BUCKET.resumeMultipartUpload(key, uploadId);
+    const upload = getBucket(env).resumeMultipartUpload(key, uploadId);
     const object = await upload.complete(parts);
     invalidateSnapshot(env);
     return json(metaFromObject(object));
@@ -438,7 +439,7 @@ async function abortMultipart(request: Request, env: Env): Promise<Response> {
     const key = keyFromClient(body.key);
     const uploadId = String(body.uploadId ?? '');
     if (!uploadId) throw new Error('Invalid abort request');
-    await env.VAULT_BUCKET.resumeMultipartUpload(key, uploadId).abort();
+    await getBucket(env).resumeMultipartUpload(key, uploadId).abort();
     return ok('aborted');
   } catch (err) {
     return error((err as Error).message, 400);

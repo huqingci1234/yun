@@ -21,21 +21,21 @@ import {
   retargetSharesBulk,
 } from '../src/lib/shares';
 import { getSnapshot, invalidateSnapshot, listFolders, buildStats } from '../src/lib/snapshot';
-import { FakeKV, FakeR2, makeEnv } from './helpers/fakes';
+import { FakeKV, FakeStorage, makeEnv } from './helpers/fakes';
 
-function envWith(bucket: FakeR2, kv: FakeKV): Env {
-  return { VAULT_BUCKET: bucket, VAULT_KV: kv } as unknown as Env;
+function envWith(bucket: FakeStorage, kv: FakeKV): Env {
+  return { STORAGE_TEST_BUCKET: bucket, VAULT_KV: kv } as unknown as Env;
 }
 
-async function seed(bucket: FakeR2, key: string, body = 'x', uploadedAt?: string) {
+async function seed(bucket: FakeStorage, key: string, body = 'x', uploadedAt?: string) {
   await putObject(envWith(bucket, new FakeKV()), key, body, { uploadedAt });
 }
 
 describe('listing a folder', () => {
   it('reports sub-folders from the delimiter and hides folder markers', async () => {
-    const { env, r2 } = makeEnv();
-    await seed(r2, 'papers/report.txt');
-    await seed(r2, 'papers/notes/todo.md');
+    const { env, storage } = makeEnv();
+    await seed(storage, 'papers/report.txt');
+    await seed(storage, 'papers/notes/todo.md');
     await createFolderMarker(env, 'papers/empty');
 
     const page = await listDir(env, 'papers');
@@ -45,8 +45,8 @@ describe('listing a folder', () => {
   });
 
   it('pages with a cursor instead of returning the whole directory', async () => {
-    const { env, r2 } = makeEnv();
-    for (let i = 0; i < 5; i++) await seed(r2, `bulk/f${i}.txt`);
+    const { env, storage } = makeEnv();
+    for (let i = 0; i < 5; i++) await seed(storage, `bulk/f${i}.txt`);
 
     const first = await listDir(env, 'bulk', { limit: 3 });
     expect(first.objects).toHaveLength(3);
@@ -58,49 +58,49 @@ describe('listing a folder', () => {
   });
 
   it('lists only direct children of a folder, all pages', async () => {
-    const { env, r2 } = makeEnv();
-    await seed(r2, 'a/one.txt');
-    await seed(r2, 'a/b/two.txt');
+    const { env, storage } = makeEnv();
+    await seed(storage, 'a/one.txt');
+    await seed(storage, 'a/b/two.txt');
     expect((await listAllInFolder(env, 'a')).map((object) => object.key)).toEqual(['a/one.txt']);
   });
 });
 
 describe('moving a folder', () => {
   it('copies first and deletes after, keeping content type and upload time', async () => {
-    const { env, r2 } = makeEnv();
-    await seed(r2, 'old/a.txt', 'body', '2025-01-01T00:00:00.000Z');
-    await seed(r2, 'old/deep/b.txt', 'body2', '2025-02-02T00:00:00.000Z');
+    const { env, storage } = makeEnv();
+    await seed(storage, 'old/a.txt', 'body', '2025-01-01T00:00:00.000Z');
+    await seed(storage, 'old/deep/b.txt', 'body2', '2025-02-02T00:00:00.000Z');
     await createFolderMarker(env, 'old/deep/empty');
 
     const { pairs, failed } = await copyTree(env, 'old', 'new', { deleteSource: true });
 
     expect(failed).toEqual([]);
-    expect([...r2.objects.keys()].sort()).toEqual([
+    expect([...storage.objects.keys()].sort()).toEqual([
       'new/a.txt',
       'new/deep/b.txt',
       'new/deep/empty/.cv-folder',
     ]);
-    expect(uploadedAtOf(r2.objects.get('new/a.txt') as never)).toBe('2025-01-01T00:00:00.000Z');
+    expect(uploadedAtOf(storage.objects.get('new/a.txt') as never)).toBe('2025-01-01T00:00:00.000Z');
 
     const pair = pairs.find(([from]) => from === 'old/a.txt');
     expect(pair?.[1]).toBe('new/a.txt');
   });
 
   it('leaves the source alone when the caller does not ask for a delete', async () => {
-    const { env, r2 } = makeEnv();
-    await seed(r2, 'x/a.txt');
+    const { env, storage } = makeEnv();
+    await seed(storage, 'x/a.txt');
     await copyTree(env, 'x', 'y');
-    expect([...r2.objects.keys()].sort()).toEqual(['x/a.txt', 'y/a.txt']);
+    expect([...storage.objects.keys()].sort()).toEqual(['x/a.txt', 'y/a.txt']);
   });
 });
 
 describe('share records', () => {
   let env: Env;
   let kv: FakeKV;
-  let r2: FakeR2;
+  let storage: FakeStorage;
 
   beforeEach(() => {
-    ({ env, kv, r2 } = makeEnv());
+    ({ env, kv, storage } = makeEnv());
   });
 
   it('is the single authority for a share link', async () => {
@@ -174,9 +174,9 @@ describe('guest visibility', () => {
 
 describe('snapshot', () => {
   it('counts files and folders, honours markers, and can be invalidated', async () => {
-    const { env, r2 } = makeEnv();
-    await seed(r2, 'one.txt', '12345');
-    await seed(r2, 'docs/two.txt', '1234567890');
+    const { env, storage } = makeEnv();
+    await seed(storage, 'one.txt', '12345');
+    await seed(storage, 'docs/two.txt', '1234567890');
     await createFolderMarker(env, 'docs/empty');
 
     const first = await getSnapshot(env);
@@ -184,7 +184,7 @@ describe('snapshot', () => {
     expect(first.totalFiles).toBe(2);
     expect(first.totalSize).toBe(15);
 
-    await seed(r2, 'docs/three.txt', '123');
+    await seed(storage, 'docs/three.txt', '123');
     invalidateSnapshot(env);
     const second = await getSnapshot(env);
     expect(second.totalFiles).toBe(3);
@@ -192,9 +192,9 @@ describe('snapshot', () => {
   });
 
   it('marks folders as shared/excluded for the sidebar', async () => {
-    const { env, r2, kv } = makeEnv();
-    await seed(r2, 'papers/a.txt');
-    await seed(r2, 'papers/secret/b.txt');
+    const { env, storage, kv } = makeEnv();
+    await seed(storage, 'papers/a.txt');
+    await seed(storage, 'papers/secret/b.txt');
     kv.store.set('foldershare:papers', '{}');
     kv.store.set('foldershare-exclude:papers/secret', '{}');
 
@@ -206,8 +206,8 @@ describe('snapshot', () => {
   });
 
   it('sums downloads from share records, not from file rows', async () => {
-    const { env, r2 } = makeEnv();
-    await seed(r2, 'a.txt', '1');
+    const { env, storage } = makeEnv();
+    await seed(storage, 'a.txt', '1');
     await putShare(env, 't1', { key: 'a.txt', createdAt: '', passwordHash: null, expiresAt: null, downloads: 4 });
     await putShare(env, 't2', { key: 'gone.txt', createdAt: '', passwordHash: null, expiresAt: null, downloads: 2 });
 
@@ -220,11 +220,11 @@ describe('snapshot', () => {
 
 describe('deleting', () => {
   it('removes a whole tree in one batched call', async () => {
-    const { env, r2 } = makeEnv();
-    await seed(r2, 'del/a.txt');
-    await seed(r2, 'del/b/c.txt');
-    const keys = [...r2.objects.keys()];
+    const { env, storage } = makeEnv();
+    await seed(storage, 'del/a.txt');
+    await seed(storage, 'del/b/c.txt');
+    const keys = [...storage.objects.keys()];
     await deleteKeys(env, keys);
-    expect(r2.objects.size).toBe(0);
+    expect(storage.objects.size).toBe(0);
   });
 });

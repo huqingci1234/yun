@@ -9,12 +9,6 @@
     "not_found_handling": "none",
     "run_worker_first": true
   },
-  "r2_buckets": [
-    {
-      "binding": "VAULT_BUCKET",
-      "bucket_name": "cloudvault-files"
-    }
-  ],
   "kv_namespaces": [
     {
       "binding": "VAULT_KV",
@@ -31,6 +25,9 @@
     "head_sampling_rate": 1
   },
   "vars": {
-    "ENVIRONMENT": "production"
+    "ENVIRONMENT": "production",
+    "NEON_S3_ENDPOINT": "https://br-dry-union-blg58scy.storage.c-17.us-east-1.aws.neon.tech",
+    "NEON_S3_BUCKET": "cloudvault-files",
+    "NEON_S3_REGION": "us-east-1"
   }
 }

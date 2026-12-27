@@ -1,0 +1,1 @@
+export class AwsClient { constructor(options: { accessKeyId: string; secretAccessKey: string; service?: string; region?: string; retries?: number }); fetch(input: string | URL, init?: RequestInit): Promise<Response>; }

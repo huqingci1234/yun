@@ -9,6 +9,7 @@
 //      not be excluded from sharing.
 
 import type { Env, FileMeta } from '../utils/types';
+import { getBucket } from '../lib/storage';
 import { KV_PREFIX } from '../utils/types';
 import { ROOT, folderOf, isUnder, nameOf, normalizeFolder } from '../lib/paths';
 import { headObject, metaFromObject } from '../lib/objects';
@@ -182,7 +183,7 @@ export async function handleShareDownload(
   const resolved = await resolveFileShare(env, request, token);
   if (!resolved) return error('Link not available', 404);
 
-  const response = await serveObject(request, env.VAULT_BUCKET, resolved.key, {
+  const response = await serveObject(request, getBucket(env), resolved.key, {
     name: nameOf(resolved.key),
     disposition: 'attachment',
     cacheControl: 'private, max-age=0',
@@ -199,7 +200,7 @@ export async function handleSharePreview(request: Request, env: Env, token: stri
   const resolved = await resolveFileShare(env, request, token);
   if (!resolved) return error('Link not available', 404);
 
-  const response = await serveObject(request, env.VAULT_BUCKET, resolved.key, {
+  const response = await serveObject(request, getBucket(env), resolved.key, {
     name: nameOf(resolved.key),
     disposition: 'inline',
     cacheControl: 'private, max-age=3600',
@@ -230,7 +231,7 @@ async function folderLinkKey(
 export async function handleFolderShareDownload(request: Request, env: Env, token: string, url: URL): Promise<Response> {
   const resolved = await folderLinkKey(env, request, token, url.searchParams.get('key'));
   if (!resolved) return error('File not found', 404);
-  const response = await serveObject(request, env.VAULT_BUCKET, resolved.key, {
+  const response = await serveObject(request, getBucket(env), resolved.key, {
     name: nameOf(resolved.key),
     disposition: 'attachment',
     cacheControl: 'private, max-age=0',
@@ -241,7 +242,7 @@ export async function handleFolderShareDownload(request: Request, env: Env, toke
 export async function handleFolderSharePreview(request: Request, env: Env, token: string, url: URL): Promise<Response> {
   const resolved = await folderLinkKey(env, request, token, url.searchParams.get('key'));
   if (!resolved) return error('File not found', 404);
-  const response = await serveObject(request, env.VAULT_BUCKET, resolved.key, {
+  const response = await serveObject(request, getBucket(env), resolved.key, {
     name: nameOf(resolved.key),
     disposition: 'inline',
     cacheControl: 'private, max-age=3600',
@@ -274,7 +275,7 @@ export async function handleCleanDownload(request: Request, env: Env, rawPath: s
     return error('File not found', 404);
   }
 
-  const response = await serveObject(request, env.VAULT_BUCKET, key, {
+  const response = await serveObject(request, getBucket(env), key, {
     name: nameOf(key),
     disposition: 'attachment',
     cacheControl: 'public, max-age=300',

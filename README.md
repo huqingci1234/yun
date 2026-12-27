@@ -4,14 +4,10 @@
     <source media="(prefers-color-scheme: light)" srcset="public/brand/cloudvault-lockup-light.svg">
     <img alt="CloudVault" src="public/brand/cloudvault-lockup-light.svg" width="520">
   </picture><br>
-  <strong>基于 Cloudflare Workers + R2 的开源私有云盘。</strong><br>
+  <strong>基于 Cloudflare Workers + Neon 对象存储的开源私有云盘。</strong><br>
   把文件放在边缘节点，不用维护服务器，也不用运行数据库。
 </p>
 
-<p align="center">
-  <a href="https://deploy.workers.cloudflare.com/?url=https://github.com/zqs1qiwan/cloudvault">
-    <img src="https://deploy.workers.cloudflare.com/button" alt="Deploy to Cloudflare">
-  </a><br>
   <a href="https://github.com/zqs1qiwan/cloudvault/tags">
     <img src="docs/badges/release.svg" alt="最新版本">
   </a>
@@ -24,7 +20,7 @@
     <img src="docs/badges/license.svg" alt="MIT">
   </a>
   <br>
-  <img src="docs/badges/platform.svg" alt="Cloudflare Workers + R2">
+  <img src="docs/badges/platform.svg" alt="Cloudflare Workers + Neon Object Storage">
   <br>
   <a href="https://zqs1qiwan.github.io/cloudvault/">使用文档</a> ·
   <a href="https://zqs1qiwan.github.io/cloudvault/features/webdav">WebDAV</a> ·
@@ -32,7 +28,7 @@
   <a href="README.en.md">English</a>
 </p>
 
-CloudVault 是一个跑在 Cloudflare Workers + R2 上的开源私有云盘。Worker 负责应用、登录、分享链接和 WebDAV，R2 存文件本体，KV 存账号、站点设置和分享签名密钥。支持上传、整理、在线预览，发布带密码的分享链接或访客目录，也能把同一个文件库通过 WebDAV 挂载到电脑；界面中英双语，支持深色和浅色主题。
+CloudVault 是一个跑在 Cloudflare Workers + Neon 对象存储上的开源私有云盘。Worker 负责应用、登录、分享链接和 WebDAV，Neon 私有对象存储保存文件本体，KV 保存账号、站点设置和分享签名密钥。支持上传、整理、在线预览，发布带密码的分享链接或访客目录，也能把同一个文件库通过 WebDAV 挂载到电脑；界面中英双语，支持深色和浅色主题。
 
 ## 界面预览
 
@@ -63,7 +59,6 @@ CloudVault 是一个跑在 Cloudflare Workers + R2 上的开源私有云盘。Wo
 CloudVault 运行在 Cloudflare 的全球边缘网络上。基础设施可用性 **100% 继承 Cloudflare 的 SLA**，CloudVault 本身不额外承诺或降低这一标准：
 
 - **Workers**：99.99% SLO，见 [Cloudflare Workers SLA](https://www.cloudflare.com/workers-service-level-agreement/)。
-- **R2**：99.9% SLO，见 [Cloudflare R2 SLA](https://www.cloudflare.com/r2-service-level-agreement/)。
 - **Business 及合约客户**：Cloudflare 合同中的 100% uptime SLA 同样适用，见 [Workers 计划](https://workers.cloudflare.com/plans)。
 
 ## 主要功能
@@ -74,7 +69,7 @@ CloudVault 运行在 Cloudflare 的全球边缘网络上。基础设施可用性
 - **WebDAV** —— 用 rclone、Finder、资源管理器或 Cyberduck 挂载为网络硬盘。
 - **在线预览** —— 图片、视频、音频、PDF、Markdown 和代码直接在浏览器中打开。
 - **双主题、双语言** —— 深色 / 浅色模式，中文 / 英文一键切换。
-- **边缘原生** —— 一个 Worker、一个 R2 存储桶、一个 KV 命名空间；不需要虚拟机或 SQL 数据库。
+- **边缘原生** —— 一个 Worker、一个 Neon 对象存储桶、一个 KV 命名空间；不需要虚拟机或 SQL 数据库。
 - **默认私有** —— 所有账号共用一个文件库，没有公开注册入口。
 - **品牌定制** —— 在后台修改站点名称、Logo 和站点图标。
 
@@ -83,7 +78,7 @@ CloudVault 运行在 Cloudflare 的全球边缘网络上。基础设施可用性
 | 组件 | 职责 |
 | --- | --- |
 | Cloudflare Worker | 应用、登录、分享链接、WebDAV |
-| R2 | 文件本体 |
+| Neon Object Storage | 文件本体 |
 | KV | 账号、站点设置、分享签名密钥 |
 
 ## 安全
@@ -96,11 +91,11 @@ CloudVault 运行在 Cloudflare 的全球边缘网络上。基础设施可用性
 
 ### 一键部署
 
-点击上方的 **Deploy to Cloudflare** 按钮。Cloudflare 会把仓库克隆到你的 GitHub 账号，自动创建 R2 存储桶和 KV 命名空间，并部署 Worker。完成后打开 `/setup` 创建第一个管理员账号。
+当前版本使用 Neon 对象存储，不能使用上游仓库原有的 R2 一键部署模板。请按下面的手动步骤部署。
 
 ### 手动部署
 
-**环境要求：** Node.js 20.19+、Wrangler 4+、已开通 R2 的 Cloudflare 账号。
+**环境要求：** Node.js 20.19+、Wrangler 4+、Cloudflare Workers 账号，以及已创建私有桶的 Neon 项目。
 
 ```bash
 git clone https://github.com/zqs1qiwan/cloudvault.git
@@ -108,14 +103,13 @@ cd cloudvault
 npm install
 ```
 
-创建两个 Cloudflare 资源：
+在 Neon 控制台创建私有对象存储桶 `cloudvault-files` 并创建同时具有 `storage:read` 和 `storage:write` 权限的凭据；在 Cloudflare 创建 KV 命名空间：
 
 ```bash
-wrangler r2 bucket create cloudvault-files
 wrangler kv namespace create VAULT_KV
 ```
 
-复制配置模板，填入账号 ID 和上一步输出的 KV 命名空间 ID：
+复制配置模板，填入 KV 命名空间 ID，并设置 Neon 的 endpoint、bucket 和 region：
 
 ```bash
 cp wrangler.example.jsonc wrangler.jsonc
