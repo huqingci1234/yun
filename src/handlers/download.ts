@@ -9,6 +9,7 @@
 //      not be excluded from sharing.
 
 import type { Env, FileMeta } from '../utils/types';
+import { getBucket } from '../lib/storage';
 import { KV_PREFIX } from '../utils/types';
 import { ROOT, folderOf, isUnder, nameOf, normalizeFolder } from '../lib/paths';
 import { headObject, metaFromObject } from '../lib/objects';
