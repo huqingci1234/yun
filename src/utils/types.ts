@@ -11,19 +11,19 @@ export interface Env extends Cloudflare.Env {
 
 // ─── File Metadata ────────────────────────────────────────────────────
 //
-// A file is an R2 object; this is a *view* of one, built on demand from the
+// A file is an stored object; this is a *view* of one, built on demand from the
 // object itself. Nothing here is persisted separately - `key` is the identity
-// (`id` mirrors it for the UI), and everything else comes from R2 headers,
+// (`id` mirrors it for the UI), and everything else comes from object metadata headers,
 // `customMetadata.uploadedAt`, or the share record that points at the key.
 export interface FileMeta {
   id: string;                 // === key
-  key: string;                // R2 object key, also the logical path
+  key: string;                // stored object key, also the logical path
   name: string;
   size: number;
   type: string;               // MIME type
   folder: string;             // 'root' or 'a/b'
   uploadedAt: string;         // ISO 8601, preserved across renames
-  etag: string;               // R2 httpEtag - the one validator we publish
+  etag: string;               // storage ETag - the one validator we publish
   shareToken: string | null;
   shareExpiresAt: string | null;
   hasSharePassword: boolean;
