@@ -8,10 +8,6 @@
   把文件放在边缘节点，不用维护服务器，也不用运行数据库。
 </p>
 
-<p align="center">
-  <a href="https://deploy.workers.cloudflare.com/?url=https://github.com/zqs1qiwan/cloudvault">
-    <img src="https://deploy.workers.cloudflare.com/button" alt="Deploy to Cloudflare">
-  </a><br>
   <a href="https://github.com/zqs1qiwan/cloudvault/tags">
     <img src="docs/badges/release.svg" alt="最新版本">
   </a>
@@ -24,7 +20,7 @@
     <img src="docs/badges/license.svg" alt="MIT">
   </a>
   <br>
-  <img src="docs/badges/platform.svg" alt="Cloudflare Workers + R2">
+  <img src="docs/badges/platform.svg" alt="Cloudflare Workers + Neon Object Storage">
   <br>
   <a href="https://zqs1qiwan.github.io/cloudvault/">使用文档</a> ·
   <a href="https://zqs1qiwan.github.io/cloudvault/features/webdav">WebDAV</a> ·
@@ -63,7 +59,6 @@ CloudVault 是一个跑在 Cloudflare Workers + Neon 对象存储上的开源私
 CloudVault 运行在 Cloudflare 的全球边缘网络上。基础设施可用性 **100% 继承 Cloudflare 的 SLA**，CloudVault 本身不额外承诺或降低这一标准：
 
 - **Workers**：99.99% SLO，见 [Cloudflare Workers SLA](https://www.cloudflare.com/workers-service-level-agreement/)。
-- **R2**：99.9% SLO，见 [Cloudflare R2 SLA](https://www.cloudflare.com/r2-service-level-agreement/)。
 - **Business 及合约客户**：Cloudflare 合同中的 100% uptime SLA 同样适用，见 [Workers 计划](https://workers.cloudflare.com/plans)。
 
 ## 主要功能
@@ -111,7 +106,6 @@ npm install
 在 Neon 控制台创建私有对象存储桶 `cloudvault-files` 并创建同时具有 `storage:read` 和 `storage:write` 权限的凭据；在 Cloudflare 创建 KV 命名空间：
 
 ```bash
-wrangler r2 bucket create cloudvault-files
 wrangler kv namespace create VAULT_KV
 ```
 
