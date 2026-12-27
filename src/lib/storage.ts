@@ -162,7 +162,7 @@ export class NeonS3Bucket implements StorageBucket {
 }
 
 export function getBucket(env:Env):StorageBucket {
-  const testBucket=(env as Env & {VAULT_BUCKET?:StorageBucket}).VAULT_BUCKET;
+  const testBucket=(env as Env & {STORAGE_TEST_BUCKET?:StorageBucket}).STORAGE_TEST_BUCKET;
   if(testBucket) return testBucket;
   const key=env as object;
   const cached=bucketCache.get(key);
