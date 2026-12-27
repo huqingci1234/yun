@@ -44,7 +44,7 @@ export function uploadedAtOf(object: StoredObject): string {
   return object.uploaded.toISOString();
 }
 
-export function metaFromObject(object: R2Object, shares: ShareMap = EMPTY_SHARES): FileMeta {
+export function metaFromObject(object: StoredObject, shares: ShareMap = EMPTY_SHARES): FileMeta {
   const key = object.key;
   const name = nameOf(key);
   const share = shares.get(key);
@@ -82,7 +82,7 @@ function list(env: Env, options: ListOptions): Promise<StoredPage> {
 }
 
 /** Every object in the bucket, one page at a time, without holding them all. */
-export async function scanObjects(env: Env, visit: (objects: R2Object[]) => void): Promise<void> {
+export async function scanObjects(env: Env, visit: (objects: StoredObject[]) => void): Promise<void> {
   let cursor: string | undefined;
   for (;;) {
     const page = await list(env, { cursor });
@@ -93,8 +93,8 @@ export async function scanObjects(env: Env, visit: (objects: R2Object[]) => void
 }
 
 /** Every object in the bucket, materialised. Only for callers that need them all. */
-export async function listAll(env: Env): Promise<R2Object[]> {
-  const objects: R2Object[] = [];
+export async function listAll(env: Env): Promise<StoredObject[]> {
+  const objects: StoredObject[] = [];
   await scanObjects(env, (page) => { objects.push(...page); });
   return objects;
 }
@@ -102,7 +102,7 @@ export async function listAll(env: Env): Promise<R2Object[]> {
 /**
  * The immediate children of one folder: files plus sub-folder paths.
  *
- * `delimiter: '/'` makes R2 do the grouping, so a folder with 400 sub-folders
+ * `delimiter: '/'` makes S3 do the grouping, so a folder with 400 sub-folders
  * costs one list call instead of 400 prefix checks. The cursor is S3's own,
  * which keeps paging consistent with the delimiter.
  */
@@ -110,7 +110,7 @@ export async function listDir(
   env: Env,
   folder: string,
   options: { cursor?: string; limit?: number } = {},
-): Promise<{ objects: R2Object[]; folders: string[]; cursor: string | null }> {
+): Promise<{ objects: StoredObject[]; folders: string[]; cursor: string | null }> {
   const normalized = normalizeFolder(folder);
   const prefix = folderPrefix(normalized);
   const page = await list(env, {
@@ -134,10 +134,10 @@ export async function listDir(
 }
 
 /** All files directly inside a folder, all pages, markers removed. */
-export async function listAllInFolder(env: Env, folder: string): Promise<R2Object[]> {
+export async function listAllInFolder(env: Env, folder: string): Promise<StoredObject[]> {
   const normalized = normalizeFolder(folder);
   const prefix = folderPrefix(normalized);
-  const objects: R2Object[] = [];
+  const objects: StoredObject[] = [];
   let cursor: string | undefined;
   for (;;) {
     const page = await list(env, { prefix, cursor });
@@ -153,7 +153,7 @@ export async function listAllInFolder(env: Env, folder: string): Promise<R2Objec
   }
 }
 
-export function headObject(env: Env, key: string): Promise<R2Object | null> {
+export function headObject(env: Env, key: string): Promise<StoredObject | null> {
   return env.VAULT_BUCKET.head(key);
 }
 
@@ -180,14 +180,14 @@ export interface PutOptions {
   uploadedAt?: string;
 }
 
-export type R2PutValue = ReadableStream | ArrayBuffer | ArrayBufferView | string | Blob | null;
+export type S3PutValue = ReadableStream | ArrayBuffer | ArrayBufferView | string | Blob | null;
 
 export function putObject(
   env: Env,
   key: string,
-  body: R2PutValue,
+  body: S3PutValue,
   options: PutOptions = {},
-): Promise<R2Object | null> {
+): Promise<StoredObject | null> {
   const contentType = options.contentType || getMimeType(nameOf(key));
   // The disposition is decided at serve time, so it is not baked into the
   // object: the same bytes are served as attachment and as inline.
@@ -228,7 +228,7 @@ export async function listKeysUnder(env: Env, folder: string): Promise<string[]>
 }
 
 /**
- * Server-side copy: R2 has no copy API, so the bytes go through the Worker -
+ * Server-side copy: S3 has no copy API, so the bytes go through the Worker -
  * but streamed, never buffered, which keeps memory flat regardless of size.
  */
 export async function copyObject(
