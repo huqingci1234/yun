@@ -111,7 +111,7 @@ export class NeonS3Bucket implements StorageBucket {
     const response=await this.request(this.objectUrl('',query));
     const xml=await response.text();
     const objects:StoredObject[]=[];
-    for(const m of xml.matchAll(/<Contents>([\\s\\S]*?)<\\/Contents>/g)) {
+    for(const m of xml.matchAll(/<Contents>([\s\S]*?)<\/Contents>/g)) {
       const row=m[1]; let key=tag(row,'Key');
       try { key=decodeURIComponent(key); } catch {}
       const etag=tag(row,'ETag');
@@ -120,7 +120,7 @@ export class NeonS3Bucket implements StorageBucket {
       objects.push({key,size,etag,httpEtag:etag,uploaded:dateOrNow(tag(row,'LastModified')),httpMetadata:metadata,customMetadata:{}});
     }
     const delimitedPrefixes:string[]=[];
-    for(const m of xml.matchAll(/<CommonPrefixes>([\\s\\S]*?)<\\/CommonPrefixes>/g)) {
+    for(const m of xml.matchAll(/<CommonPrefixes>([\s\S]*?)<\/CommonPrefixes>/g)) {
       let prefix=tag(m[1],'Prefix'); try {prefix=decodeURIComponent(prefix);}catch{} delimitedPrefixes.push(prefix);
     }
     const truncated=tag(xml,'IsTruncated')==='true';
