@@ -3,7 +3,7 @@
 // They deliberately implement the same shapes the real bindings do, including
 // `delimiter` grouping and cursors, because half the point of these tests is
 // that the production code no longer maintains its own index: if the fake is
-// laxer than R2, the tests would pass while the deployed app breaks.
+// laxer than object storage, the tests would pass while the deployed app breaks.
 
 import type { Env } from '../../src/utils/types';
 
@@ -169,7 +169,7 @@ export class FakeStorage {
 export function makeEnv() {
   const kv = new FakeKV();
   const storage = new FakeStorage();
-  const env = { VAULT_KV: kv, VAULT_BUCKET: storage } as unknown as Env;
+  const env = { VAULT_KV: kv, STORAGE_TEST_BUCKET: storage } as unknown as Env;
   return { env, kv, storage };
 }
 
