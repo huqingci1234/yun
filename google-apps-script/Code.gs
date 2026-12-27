@@ -82,15 +82,33 @@ function uploadFile(token, name, mimeType, base64Data) {
 function renameFile(token, fileId, newName) {
   requireAdmin_(token);
   if (!newName || /[\\/\\\\]/.test(newName)) throw new Error('文件名无效。');
-  const file = getStorageFolder_().getFileById(fileId);
+  const file = getManagedFile_(fileId);
   file.setName(String(newName).slice(0, 180));
   return fileInfo_(file);
 }
 
 function deleteFile(token, fileId) {
   requireAdmin_(token);
-  getStorageFolder_().getFileById(fileId).setTrashed(true);
+  getManagedFile_(fileId).setTrashed(true);
   return { ok: true };
+}
+
+function getManagedFile_(fileId) {
+  if (!fileId || typeof fileId !== 'string') throw new Error('文件编号无效。');
+  // DriveApp Folder has no getFileById() method; retrieve by ID via DriveApp,
+  // then verify that the file belongs to this application's storage folder.
+  const file = DriveApp.getFileById(fileId);
+  const folderId = getStorageFolder_().getId();
+  const parents = file.getParents();
+  let belongsToStorage = false;
+  while (parents.hasNext()) {
+    if (parents.next().getId() === folderId) {
+      belongsToStorage = true;
+      break;
+    }
+  }
+  if (!belongsToStorage) throw new Error('该文件不属于 CloudVault 存储目录，操作已拒绝。');
+  return file;
 }
 
 function fileInfo_(file) {
