@@ -1,10 +1,11 @@
 // ─── Files API ────────────────────────────────────────────────────────
 //
-// Every handler here talks to R2 directly. There is no index to read, no index
+// Every handler uses the configured object-storage adapter. There is no index to read, no index
 // to repair, and no row that can disagree with the bytes: a listing is a
 // `list()` on a prefix, a file is a `head()` on its key.
 
 import type { Env, FileMeta } from '../utils/types';
+import { getBucket } from '../lib/storage';
 import {
   ROOT,
   buildObjectKey,
@@ -155,7 +156,7 @@ export async function handleFileMeta(url: URL, env: Env): Promise<Response> {
 export async function handleDownload(url: URL, request: Request, env: Env): Promise<Response> {
   try {
     const key = keyFromClient(url.searchParams.get('key'));
-    const response = await serveObject(request, env.VAULT_BUCKET, key, {
+    const response = await serveObject(request, getBucket(env), key, {
       name: nameOf(key),
       disposition: 'attachment',
       cacheControl: 'private, max-age=0',
