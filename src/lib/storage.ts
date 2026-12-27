@@ -30,6 +30,8 @@ function xmlDecode(value:string):string { return value.replace(/&lt;/g,'<').repl
 function tag(xml:string,name:string):string { const m=new RegExp('<'+name+'>([\\s\\S]*?)</'+name+'>').exec(xml); return m ? xmlDecode(m[1]) : ''; }
 function dateOrNow(value:string):Date { const d=new Date(value); return Number.isNaN(d.getTime()) ? new Date() : d; }
 
+const bucketCache = new WeakMap<object, StorageBucket>();
+
 export class NeonS3Bucket implements StorageBucket {
   private client: AwsClient;
   private endpoint: string;
@@ -42,7 +44,7 @@ export class NeonS3Bucket implements StorageBucket {
     }
     this.endpoint=endpoint.replace(/\/$/,'');
     this.bucket=bucket;
-    this.client=new AwsClient({accessKeyId:env.NEON_S3_ACCESS_KEY_ID,secretAccessKey:env.NEON_S3_SECRET_ACCESS_KEY,service:'s3',region:env.NEON_S3_REGION || 'us-east-1',retries:3});
+    this.client=new AwsClient({accessKeyId:env.NEON_S3_ACCESS_KEY_ID,secretAccessKey:env.NEON_S3_SECRET_ACCESS_KEY,service:'s3',region:env.NEON_S3_REGION || 'us-east-1',retries:0});
   }
   private objectUrl(key:string, query?:Record<string,string>):string {
     const path=key.split('/').map(encodeURIComponent).join('/');
@@ -161,5 +163,11 @@ export class NeonS3Bucket implements StorageBucket {
 
 export function getBucket(env:Env):StorageBucket {
   const testBucket=(env as Env & {VAULT_BUCKET?:StorageBucket}).VAULT_BUCKET;
-  return testBucket || new NeonS3Bucket(env);
+  if(testBucket) return testBucket;
+  const key=env as object;
+  const cached=bucketCache.get(key);
+  if(cached) return cached;
+  const bucket=new NeonS3Bucket(env);
+  bucketCache.set(key,bucket);
+  return bucket;
 }
