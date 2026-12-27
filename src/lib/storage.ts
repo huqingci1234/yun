@@ -123,12 +123,6 @@ export class NeonS3Bucket implements StorageBucket {
     }
     const truncated=tag(xml,'IsTruncated')==='true';
     const cursor=tag(xml,'NextContinuationToken') || undefined;
-    // S3 list results don't include object metadata; fetch HEAD only for page objects
-    // because CloudVault uses content type and uploadedAt in the listing.
-    for(let i=0;i<objects.length;i++) {
-      const head=await this.head(objects[i].key);
-      if(head) objects[i]=head;
-    }
     return {objects,delimitedPrefixes,truncated,cursor};
   }
   async createMultipartUpload(key:string, options:{httpMetadata?:Record<string,string>;customMetadata?:Record<string,string>}={}):Promise<MultipartUpload> {
