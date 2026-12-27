@@ -174,7 +174,7 @@ async function handleGet(request: Request, env: Env, key: string, method: string
   if (!target) return error('Not found', 404);
 
   if (target.kind === 'file') {
-    const response = await serveObject(request, env.VAULT_BUCKET, key, {
+    const response = await serveObject(request, getBucket(env), key, {
       name: nameOf(key),
       disposition: 'inline',
       cacheControl: 'private, max-age=0',
@@ -203,7 +203,7 @@ async function handlePut(request: Request, env: Env, key: string): Promise<Respo
   if (isMarkerKey(key)) return error('Reserved name', 403);
 
   // No parent check: a folder is a key prefix, so writing `a/b/c.txt` brings
-  // `a` and `a/b` into existence by itself. Asking R2 "does the parent exist"
+  // `a` and `a/b` into existence by itself. Asking object storage "does the parent exist"
   // first would add a round-trip to every file in a sync without changing what
   // the user sees.
 
