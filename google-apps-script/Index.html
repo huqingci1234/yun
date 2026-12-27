@@ -8,11 +8,12 @@
     h1{font-size:24px;margin-top:0} .muted{color:#6b7280}
     input,button{font:inherit;padding:10px;border:1px solid #d1d5db;border-radius:7px}
     button{cursor:pointer;background:#202124;color:#fff;border-color:#202124}
+    button:disabled{opacity:.55;cursor:wait}
     .row{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
     .file{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:12px 0;border-top:1px solid #eee}
     .file a{color:#1769aa;text-decoration:none;overflow-wrap:anywhere}
     .admin{background:#f8fafc;padding:14px;border-radius:8px;margin:16px 0}
-    #status{margin:12px 0;color:#555}
+    #status{margin:12px 0;color:#555;white-space:pre-wrap;overflow-wrap:anywhere}
     @media(max-width:600px){body{padding:10px}main{padding:16px}.file{align-items:flex-start;flex-direction:column}}
   </style>
 </head>
@@ -25,13 +26,13 @@
     <h3>管理员</h3>
     <div id="setupArea" style="display:none">
       <p>首次使用，请设置至少 12 位管理员密码。</p>
-      <div class="row"><input id="setupPassword" type="password" placeholder="设置管理员密码"><button onclick="setup()">初始化</button></div>
+      <div class="row"><input id="setupPassword" type="password" placeholder="设置管理员密码"><button id="setupButton" onclick="setup()">初始化</button></div>
     </div>
     <div id="loginArea">
-      <div class="row"><input id="password" type="password" placeholder="管理员密码"><button onclick="signIn()">登录</button></div>
+      <div class="row"><input id="password" type="password" placeholder="管理员密码"><button id="loginButton" onclick="signIn()">登录</button></div>
     </div>
     <div id="adminArea" style="display:none">
-      <div class="row"><input id="upload" type="file"><button onclick="upload()">上传文件</button><button onclick="signOut()">退出</button></div>
+      <div class="row"><input id="upload" type="file"><button id="uploadButton" onclick="upload()">上传文件</button><button onclick="signOut()">退出</button></div>
       <p class="muted">当前测试版单个文件限制 8 MB。</p>
     </div>
   </section>
@@ -42,10 +43,22 @@
 let adminToken = '';
 function status(t){document.getElementById('status').textContent=t}
 function call(name,args,ok,fail){
-  const r=google.script.run.withSuccessHandler(ok).withFailureHandler(e=>{status(e.message||String(e));if(fail)fail(e)});
-  r[name](...args);
+  try {
+    const runner=google.script.run.withSuccessHandler(result=>{if(ok)ok(result)}).withFailureHandler(error=>{
+      const message=error && error.message ? error.message : String(error);
+      status('操作失败：'+message);
+      if(fail)fail(error);
+    });
+    const method=runner[name];
+    if(typeof method!=='function') throw new Error('后台方法不存在：'+name);
+    method.apply(runner,args);
+  } catch(error) {
+    status('调用失败：'+(error.message||String(error)));
+    if(fail)fail(error);
+  }
 }
 function refresh(){
+  status('正在读取文件列表…');
   call('getPublicFiles',[],items=>{
     const root=document.getElementById('files');root.innerHTML='';
     if(!items.length){root.textContent='暂无公开文件';}
@@ -62,26 +75,47 @@ function refresh(){
 }
 function setup(){
   const p=document.getElementById('setupPassword').value;
-  call('setupAdmin',[p],r=>{status(r.message);document.getElementById('setupArea').style.display='none';});
+  if(p.length<12){status('管理员密码至少需要 12 位。');return}
+  const b=document.getElementById('setupButton');b.disabled=true;status('正在初始化管理员…');
+  call('setupAdmin',[p],r=>{status(r.message+' 请使用刚设置的密码登录。');document.getElementById('setupArea').style.display='none';b.disabled=false;},()=>{b.disabled=false});
 }
 function signIn(){
+  const b=document.getElementById('loginButton');b.disabled=true;status('正在登录…');
   call('login',[document.getElementById('password').value],r=>{
     adminToken=r.token;document.getElementById('loginArea').style.display='none';
-    document.getElementById('adminArea').style.display='block';refresh();
-  });
+    document.getElementById('adminArea').style.display='block';b.disabled=false;refresh();
+  },()=>{b.disabled=false});
 }
 function signOut(){
   call('logout',[adminToken],()=>{adminToken='';document.getElementById('loginArea').style.display='block';document.getElementById('adminArea').style.display='none';refresh()});
 }
 function upload(){
-  const f=document.getElementById('upload').files[0];if(!f){status('请先选择文件');return}
+  const input=document.getElementById('upload');
+  const f=input.files[0];const b=document.getElementById('uploadButton');
+  if(!f){status('请先选择文件');return}
   if(f.size>8*1024*1024){status('文件超过 8 MB 限制');return}
+  if(!adminToken){status('管理员登录状态已失效，请重新登录。');return}
+  b.disabled=true;status('正在读取文件：'+f.name);
   const reader=new FileReader();
+  reader.onerror=()=>{status('读取本地文件失败，请重新选择文件后再试。');b.disabled=false};
+  reader.onabort=()=>{status('文件读取已取消。');b.disabled=false};
   reader.onload=()=>{
-    const data=String(reader.result).split(',')[1];
-    call('uploadFile',[adminToken,f.name,f.type,data],()=>{status('上传成功');document.getElementById('upload').value='';refresh()});
+    try {
+      const result=String(reader.result||'');
+      const comma=result.indexOf(',');
+      if(comma<0) throw new Error('无法解析文件内容');
+      const data=result.slice(comma+1);
+      status('文件读取完成，正在上传到 Google Drive…');
+      call('uploadFile',[adminToken,f.name,f.type||'application/octet-stream',data],()=>{
+        status('上传成功，正在刷新文件列表…');input.value='';b.disabled=false;refresh();
+      },()=>{b.disabled=false});
+    } catch(error) {
+      status('上传准备失败：'+(error.message||String(error)));b.disabled=false;
+    }
   };
-  reader.readAsDataURL(f);
+  try {reader.readAsDataURL(f)} catch(error) {
+    status('无法读取文件：'+(error.message||String(error)));b.disabled=false;
+  }
 }
 call('getPublicFiles',[],()=>refresh(),()=>{
   document.getElementById('setupArea').style.display='block';
