@@ -1,3 +1,4 @@
+import type { StorageBucket } from './storage';
 // ─── HTTP responses ───────────────────────────────────────────────────
 
 import { contentDisposition, getMimeType, isScriptableType } from './mime';
@@ -170,7 +171,7 @@ export interface ServeOptions {
 }
 
 /**
- * Serve one R2 object, and do it in exactly one read.
+ * Serve one object from the configured storage backend, and do it in exactly one read.
  *
  * The previous code fetched the whole object to find its size and then fetched
  * it again for the range, so every video seek cost two reads of the file. A
@@ -178,7 +179,7 @@ export interface ServeOptions {
  */
 export async function serveObject(
   request: Request,
-  bucket: R2Bucket,
+  bucket: StorageBucket,
   key: string,
   options: ServeOptions,
 ): Promise<Response | null> {
