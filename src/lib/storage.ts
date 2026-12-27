@@ -92,15 +92,17 @@ export class NeonS3Bucket implements StorageBucket {
     if(options.customMetadata?.uploadedAt) headers.set('x-amz-meta-uploadedat',options.customMetadata.uploadedAt);
     const response=await this.request(this.objectUrl(key),{method:'PUT',headers,body:body as BodyInit});
     const head=await this.head(key);
-    if(head) return head;
-    return this.fromHeaders(key,response.headers);
+    if(!head) throw new Error('Uploaded object is not visible in Neon Storage');
+    return head;
   }
   async delete(key:string|string[]):Promise<void> {
     const keys=Array.isArray(key)?key:[key];
     if(keys.length===1) { await this.request(this.objectUrl(keys[0]),{method:'DELETE'}); return; }
     for(let i=0;i<keys.length;i+=1000) {
       const xml='<Delete>'+keys.slice(i,i+1000).map(k=>'<Object><Key>'+xmlEscape(k)+'</Key></Object>').join('')+'<Quiet>true</Quiet></Delete>';
-      await this.request(this.objectUrl('',{delete:''}),{method:'POST',headers:{'Content-Type':'application/xml'},body:xml});
+      const response=await this.request(this.objectUrl('',{delete:''}),{method:'POST',headers:{'Content-Type':'application/xml'},body:xml});
+      const result=await response.text();
+      if(result.includes('<Error>')) throw new Error('Neon Storage could not delete one or more objects: '+result.slice(0,500));
     }
   }
   async list(options:{prefix?:string;delimiter?:string;cursor?:string;limit?:number}={}):Promise<StoredPage> {
