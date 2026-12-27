@@ -239,7 +239,7 @@ async function handleDelete(env: Env, key: string): Promise<Response> {
   if (!target) return error('Not found', 404);
 
   if (target.kind === 'file') {
-    await env.VAULT_BUCKET.delete(key);
+    await getBucket(env).delete(key);
     await deleteSharesForKeys(env, new Set([key]));
   } else {
     const keys = await listKeysUnderSafe(env, key);
@@ -301,7 +301,7 @@ async function handleCopyOrMove(request: Request, env: Env, key: string, move: b
 
   if (exists) {
     if (exists.kind === 'file') {
-      await env.VAULT_BUCKET.delete(destination);
+      await getBucket(env).delete(destination);
       await deleteSharesForKeys(env, new Set([destination]));
     } else {
       const keys = await listKeysUnderSafe(env, destination);
@@ -315,7 +315,7 @@ async function handleCopyOrMove(request: Request, env: Env, key: string, move: b
   if (target.kind === 'file') {
     if (!(await copyObject(env, key, destination))) return error('Copy failed', 502);
     if (move) {
-      await env.VAULT_BUCKET.delete(key);
+      await getBucket(env).delete(key);
       await retargetSharesBulk(env, new Map([[key, destination]]));
     }
   } else {
