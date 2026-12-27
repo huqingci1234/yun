@@ -10,6 +10,7 @@
 // advertised because it is not implemented.
 
 import type { Env, FileMeta } from '../utils/types';
+import { getBucket } from '../lib/storage';
 import {
   ROOT,
   davPathToKey,
