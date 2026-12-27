@@ -9,7 +9,7 @@
 
 import type { Env, FileMeta, StatsResponse } from '../utils/types';
 import { ancestorFolders, folderOf, folderOfMarkerKey, isMarkerKey } from './paths';
-import { metaFromObject, scanObjects } from './objects';
+import { headObject, metaFromObject, scanObjects } from './objects';
 import { getExcludedFolders, getSharedFolders, isFolderShared, listShares } from './shares';
 
 const TTL_MS = 30_000;
@@ -114,7 +114,7 @@ export async function buildStats(env: Env): Promise<StatsResponse> {
   // Only the leaders are resolved to real metadata - five heads, not a scan.
   const leaders = await Promise.all(
     ranked.slice(0, 5).map(async (entry) => {
-      const head = await env.VAULT_BUCKET.head(entry.key);
+      const head = await headObject(env, entry.key);
       return head ? metaFromObject(head, shares) : null;
     }),
   );
