@@ -154,11 +154,11 @@ export async function listAllInFolder(env: Env, folder: string): Promise<StoredO
 }
 
 export function headObject(env: Env, key: string): Promise<StoredObject | null> {
-  return env.VAULT_BUCKET.head(key);
+  return getBucket(env).head(key);
 }
 
 export async function objectExists(env: Env, key: string): Promise<boolean> {
-  return (await env.VAULT_BUCKET.head(key)) !== null;
+  return (await getBucket(env).head(key)) !== null;
 }
 
 /**
@@ -169,7 +169,7 @@ export async function objectExists(env: Env, key: string): Promise<boolean> {
 export async function folderExists(env: Env, folder: string): Promise<boolean> {
   const normalized = normalizeFolder(folder);
   if (normalized === ROOT) return true;
-  const marker = await env.VAULT_BUCKET.head(folderMarkerKey(normalized));
+  const marker = await getBucket(env).head(folderMarkerKey(normalized));
   if (marker) return true;
   const page = await list(env, { prefix: `${normalized}/`, limit: 1 });
   return page.objects.length > 0 || (page.delimitedPrefixes?.length ?? 0) > 0;
@@ -191,7 +191,7 @@ export function putObject(
   const contentType = options.contentType || getMimeType(nameOf(key));
   // The disposition is decided at serve time, so it is not baked into the
   // object: the same bytes are served as attachment and as inline.
-  return env.VAULT_BUCKET.put(key, body, {
+  return getBucket(env).put(key, body, {
     httpMetadata: { contentType },
     customMetadata: { uploadedAt: options.uploadedAt ?? new Date().toISOString() },
   });
@@ -200,7 +200,7 @@ export function putObject(
 /** Create the marker that lets an otherwise empty folder exist in a flat store. */
 export async function createFolderMarker(env: Env, folder: string): Promise<void> {
   const normalized = normalizeFolder(folder);
-  await env.VAULT_BUCKET.put(folderMarkerKey(normalized), null, {
+  await getBucket(env).put(folderMarkerKey(normalized), null, {
     httpMetadata: { contentType: 'application/x-directory' },
     customMetadata: { uploadedAt: new Date().toISOString() },
   });
@@ -210,7 +210,7 @@ export async function deleteKeys(env: Env, keys: string[]): Promise<void> {
   // The storage adapter accepts at most 1000 keys per call.
   for (let i = 0; i < keys.length; i += 1000) {
     const batch = keys.slice(i, i + 1000);
-    if (batch.length) await env.VAULT_BUCKET.delete(batch);
+    if (batch.length) await getBucket(env).delete(batch);
   }
 }
 
@@ -237,9 +237,9 @@ export async function copyObject(
   to: string,
   options: { contentType?: string; uploadedAt?: string } = {},
 ): Promise<boolean> {
-  const source = await env.VAULT_BUCKET.get(from);
+  const source = await getBucket(env).get(from);
   if (!source) return false;
-  const written = await env.VAULT_BUCKET.put(to, source.body, {
+  const written = await getBucket(env).put(to, source.body, {
     httpMetadata: {
       contentType: options.contentType || source.httpMetadata?.contentType || getMimeType(nameOf(to)),
     },
