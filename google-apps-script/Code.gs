@@ -14,6 +14,11 @@ function doGet() {
     .addMetaTag('viewport', 'width=device-width, initial-scale=1');
 }
 
+function getAppStatus() {
+  const props = PropertiesService.getScriptProperties();
+  return { initialized: !!props.getProperty(APP.hashProperty) };
+}
+
 function setupAdmin(password) {
   if (PropertiesService.getScriptProperties().getProperty(APP.hashProperty)) {
     throw new Error('管理员已经初始化，请直接登录。');
@@ -25,7 +30,8 @@ function setupAdmin(password) {
   const salt = Utilities.getUuid() + Utilities.getUuid();
   props.setProperty(APP.saltProperty, salt);
   props.setProperty(APP.hashProperty, hashPassword_(password, salt));
-  const folder = DriveApp.createFolder('CloudVault-Storage');
+  const existing = DriveApp.getFoldersByName('CloudVault-Storage');
+  const folder = existing.hasNext() ? existing.next() : DriveApp.createFolder('CloudVault-Storage');
   props.setProperty(APP.folderProperty, folder.getId());
   return { ok: true, message: '管理员初始化成功。请妥善保存密码。' };
 }
