@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <style>
+    body{font:15px Arial,sans-serif;background:#f5f6f8;color:#202124;margin:0;padding:24px}
+    main{max-width:900px;margin:auto;background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:24px}
+    h1{font-size:24px;margin-top:0} .muted{color:#6b7280}
+    input,button{font:inherit;padding:10px;border:1px solid #d1d5db;border-radius:7px}
+    button{cursor:pointer;background:#202124;color:#fff;border-color:#202124}
+    .row{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+    .file{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:12px 0;border-top:1px solid #eee}
+    .file a{color:#1769aa;text-decoration:none;overflow-wrap:anywhere}
+    .admin{background:#f8fafc;padding:14px;border-radius:8px;margin:16px 0}
+    #status{margin:12px 0;color:#555}
+    @media(max-width:600px){body{padding:10px}main{padding:16px}.file{align-items:flex-start;flex-direction:column}}
+  </style>
+</head>
+<body>
+<main>
+  <h1>CloudVault</h1>
+  <p class="muted">公开文件浏览 · 管理员负责上传和管理</p>
+  <div id="status">正在加载文件列表…</div>
+  <section id="loginBox" class="admin">
+    <h3>管理员</h3>
+    <div id="setupArea" style="display:none">
+      <p>首次使用，请设置至少 12 位管理员密码。</p>
+      <div class="row"><input id="setupPassword" type="password" placeholder="设置管理员密码"><button onclick="setup()">初始化</button></div>
+    </div>
+    <div id="loginArea">
+      <div class="row"><input id="password" type="password" placeholder="管理员密码"><button onclick="signIn()">登录</button></div>
+    </div>
+    <div id="adminArea" style="display:none">
+      <div class="row"><input id="upload" type="file"><button onclick="upload()">上传文件</button><button onclick="signOut()">退出</button></div>
+      <p class="muted">当前测试版单个文件限制 8 MB。</p>
+    </div>
+  </section>
+  <h3>文件</h3>
+  <div id="files"></div>
+</main>
+<script>
+let adminToken = '';
+function status(t){document.getElementById('status').textContent=t}
+function call(name,args,ok,fail){
+  const r=google.script.run.withSuccessHandler(ok).withFailureHandler(e=>{status(e.message||String(e));if(fail)fail(e)});
+  r[name](...args);
+}
+function refresh(){
+  call('getPublicFiles',[],items=>{
+    const root=document.getElementById('files');root.innerHTML='';
+    if(!items.length){root.textContent='暂无公开文件';}
+    items.forEach(f=>{
+      const row=document.createElement('div');row.className='file';
+      const a=document.createElement('a');a.href=f.url;a.textContent=f.name;a.target='_blank';a.rel='noopener';
+      const meta=document.createElement('span');meta.className='muted';meta.textContent=(f.size/1024).toFixed(1)+' KB';
+      row.append(a,meta);
+      if(adminToken){const del=document.createElement('button');del.textContent='删除';del.onclick=()=>call('deleteFile',[adminToken,f.id],()=>{status('已删除');refresh()});row.append(del)}
+      root.append(row);
+    });
+    status('文件列表已加载，共 '+items.length+' 个文件。');
+  });
+}
+function setup(){
+  const p=document.getElementById('setupPassword').value;
+  call('setupAdmin',[p],r=>{status(r.message);document.getElementById('setupArea').style.display='none';});
+}
+function signIn(){
+  call('login',[document.getElementById('password').value],r=>{
+    adminToken=r.token;document.getElementById('loginArea').style.display='none';
+    document.getElementById('adminArea').style.display='block';refresh();
+  });
+}
+function signOut(){
+  call('logout',[adminToken],()=>{adminToken='';document.getElementById('loginArea').style.display='block';document.getElementById('adminArea').style.display='none';refresh()});
+}
+function upload(){
+  const f=document.getElementById('upload').files[0];if(!f){status('请先选择文件');return}
+  if(f.size>8*1024*1024){status('文件超过 8 MB 限制');return}
+  const reader=new FileReader();
+  reader.onload=()=>{
+    const data=String(reader.result).split(',')[1];
+    call('uploadFile',[adminToken,f.name,f.type,data],()=>{status('上传成功');document.getElementById('upload').value='';refresh()});
+  };
+  reader.readAsDataURL(f);
+}
+call('getPublicFiles',[],()=>refresh(),()=>{
+  document.getElementById('setupArea').style.display='block';
+});
+</script>
+</body>
+</html>
