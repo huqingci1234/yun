@@ -1,9 +1,16 @@
 name: Refresh Spider source index
 
 on:
-  schedule:
-    - cron: "17 2 * * *"
+  push:
+    branches: [neon-final]
+    paths:
+      - "spider/index.json"
+      - "scripts/update_spider_index.py"
+      - ".github/workflows/spider-sync.yml"
   workflow_dispatch:
+  # GitHub scheduled workflows run only from the repository default branch.
+  # Keep main untouched; daily scheduling must be enabled from the default branch
+  # or an external scheduler. Push/manual refresh remains available on neon-final.
 
 permissions:
   contents: write
@@ -14,6 +21,7 @@ concurrency:
 
 jobs:
   refresh:
+    if: ${{ github.actor != 'github-actions[bot]' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
