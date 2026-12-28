@@ -183,6 +183,21 @@ npm run check
 原始 JSON 地址：  
 https://raw.githubusercontent.com/huqingci1234/yun/neon-final/spider/index.json
 
-本目录用于整理公开 Spider 来源、版本信息及后续 JSON 接口转换。第三方代码的许可证状态会单独标注；未明确授权的代码不会直接打包再分发。
+本目录包含 Spider 来源索引、目录 JSON API、容器构建和多平台部署配置。第三方 Spider 的搜索/详情/网盘解析/播放功能仍须逐个完成许可证核验、适配和运行测试后开放；未明确授权的代码不会直接打包再分发。
+
+### 固定入口
+
+- 静态索引（稳定地址）：https://raw.githubusercontent.com/huqingci1234/yun/neon-final/spider/index.json
+- API 目录：`/v1/index`
+- 健康检查：`/health`
+
+### 自动化
+
+- Spider API CI：JSON 校验、Python 编译、接口测试。
+- GHCR：自动构建并发布 amd64/arm64 容器。
+- Render：提供 Blueprint 与自动部署工作流（首次创建服务并配置 `RENDER_DEPLOY_HOOK` 后生效）。
+- Fly.io：提供部署配置与工作流（需创建应用并配置 `FLY_API_TOKEN` 后生效）。
+
+GitHub Actions 的定时工作流只会从仓库默认分支触发；为保持 `main` 不动，当前分支的上游同步工作流使用 push / 手动触发。要启用真正的每日定时同步，需要将调度入口放到默认分支，或另接外部定时器。
 
 本项目采用 [MIT 许可证](LICENSE)。
