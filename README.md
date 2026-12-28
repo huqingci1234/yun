@@ -171,4 +171,18 @@ npm run check
 - [常见问题](https://zqs1qiwan.github.io/cloudvault/help/faq)
 - [更新日志](https://zqs1qiwan.github.io/cloudvault/help/changelog)
 
+## 交流群
+
+- QQ 群：571111598
+- QQ 群：956979768
+
+## Spider JSON 资源入口
+
+统一 JSON 索引：[spider/index.json](spider/index.json)
+
+原始 JSON 地址：  
+https://raw.githubusercontent.com/huqingci1234/yun/neon-final/spider/index.json
+
+本目录用于整理公开 Spider 来源、版本信息及后续 JSON 接口转换。第三方代码的许可证状态会单独标注；未明确授权的代码不会直接打包再分发。
+
 本项目采用 [MIT 许可证](LICENSE)。
