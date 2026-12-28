@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: youhuyan-spider-api
+    runtime: docker
+    dockerfilePath: ./spider/api/Dockerfile
+    dockerContext: .
+    plan: free
+    healthCheckPath: /health
+    autoDeploy: true
