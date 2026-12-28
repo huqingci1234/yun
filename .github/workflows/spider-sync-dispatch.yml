@@ -1,0 +1,46 @@
+name: Daily Spider index refresh
+
+on:
+  schedule:
+    # 01:00 China Standard Time (UTC+8) every day
+    - cron: "0 17 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: spider-index-daily-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh-neon-final:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout neon-final only
+        uses: actions/checkout@v4
+        with:
+          ref: neon-final
+          fetch-depth: 0
+          persist-credentials: true
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+
+      - name: Refresh upstream repository metadata
+        run: python scripts/update_spider_index.py
+
+      - name: Commit and push only when index changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add spider/index.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: daily Spider index refresh"
+            git pull --rebase origin neon-final
+            git push origin HEAD:neon-final
+          else
+            echo "No metadata changes; stable index left untouched."
+          fi
