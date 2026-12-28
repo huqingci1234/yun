@@ -1,0 +1,42 @@
+name: Spider API CI
+
+on:
+  push:
+    branches: [neon-final]
+    paths:
+      - "spider/**"
+      - "tests/spider/**"
+      - "scripts/update_spider_index.py"
+      - ".github/workflows/spider-ci.yml"
+  pull_request:
+    branches: [neon-final]
+    paths:
+      - "spider/**"
+      - "tests/spider/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: spider/api/requirements.txt
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r spider/api/requirements.txt pytest httpx
+      - name: Validate JSON
+        run: python -m json.tool spider/index.json > /dev/null
+      - name: Compile Python
+        run: python -m compileall -q spider/api scripts
+      - name: Run API tests
+        run: pytest -q tests/spider
