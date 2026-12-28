@@ -1,0 +1,109 @@
+{
+  "name": "尤湖沿 Spider JSON 资源中心",
+  "schema_version": "1.0.0",
+  "repository": "https://github.com/huqingci1234/yun",
+  "branch": "neon-final",
+  "updated_at": "2026-12-28",
+  "status": "source_catalog_initialized_conversion_pending",
+  "description": "公开 Python Spider 来源索引。后续逐个核验、转换并发布统一 JSON API；当前条目是上游源码索引，不代表已经转换或运行验证。",
+  "contact": {
+    "qq_groups": [
+      "571111598",
+      "956979768"
+    ]
+  },
+  "update_policy": {
+    "automatic_source_check": "daily",
+    "preserve_previous_valid_index": true,
+    "verify_license_before_redistribution": true
+  },
+  "sources": [
+    {
+      "repository": "xiyunCREEKCLOUD/xiyun",
+      "url": "https://github.com/xiyunCREEKCLOUD/xiyun",
+      "files": [
+        "py/网盘搜索.py",
+        "py/波莫4K(1).py"
+      ],
+      "features": [
+        "多站聚合",
+        "夸克/UC等网盘解析",
+        "搜索/分类/详情/播放"
+      ],
+      "license_status": "repository_license_not_detected",
+      "conversion_status": "pending"
+    },
+    {
+      "repository": "shenjh2023/2024tv",
+      "url": "https://github.com/shenjh2023/2024tv",
+      "files": [
+        "py/木偶4k.py"
+      ],
+      "features": [
+        "木偶4K",
+        "夸克/UC/115驱动"
+      ],
+      "license_status": "repository_license_not_detected",
+      "conversion_status": "pending"
+    },
+    {
+      "repository": "tian881020/tvbox-config",
+      "url": "https://github.com/tian881020/tvbox-config",
+      "files": [
+        "py/miandenglu_quark.py",
+        "py/ouge_quark.py",
+        "py/duoduo_quark.py",
+        "py/yinpai_quark.py"
+      ],
+      "features": [
+        "多站免登录夸克 Spider"
+      ],
+      "license_status": "repository_license_not_detected",
+      "conversion_status": "pending"
+    },
+    {
+      "repository": "tushen6/Tomorrow",
+      "url": "https://github.com/tushen6/Tomorrow",
+      "files": [
+        "py/心跳盘搜.py",
+        "py/盘链.py"
+      ],
+      "features": [
+        "网盘聚合搜索与播放解析"
+      ],
+      "license_status": "repository_license_not_detected",
+      "conversion_status": "pending"
+    },
+    {
+      "repository": "Altoirea/API",
+      "url": "https://github.com/Altoirea/API",
+      "files": [
+        "Py-Online/tv/20261120.030331/qupan.py",
+        "Py-Online/tv/20261120.030331/pansou.py"
+      ],
+      "features": [
+        "单站 Spider",
+        "网盘免登录直链"
+      ],
+      "license_status": "not_yet_verified",
+      "conversion_status": "pending"
+    },
+    {
+      "repository": "tvbw/2026",
+      "url": "https://github.com/tvbw/2026",
+      "files": [
+        "4K专区.py"
+      ],
+      "features": [
+        "4K影视聚合 Spider"
+      ],
+      "license_status": "not_yet_verified",
+      "conversion_status": "pending",
+      "notes": "可能与其他聚合版本存在同源或重复代码，待比对。"
+    }
+  ],
+  "api": {
+    "base_url": null,
+    "note": "Python Spider 需要后端运行环境；静态 JSON 索引本身不执行 Spider。API 地址将在完成适配和部署后补充。"
+  }
+}
