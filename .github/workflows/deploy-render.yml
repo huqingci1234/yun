@@ -14,10 +14,10 @@ permissions:
 
 jobs:
   deploy:
-    if: ${{ secrets.RENDER_DEPLOY_HOOK != '' }}
     runs-on: ubuntu-latest
+    env:
+      DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
     steps:
       - name: Trigger Render deploy
-        env:
-          DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
+        if: ${{ env.DEPLOY_HOOK != '' }}
         run: curl --fail --silent --show-error -X POST "$DEPLOY_HOOK"
