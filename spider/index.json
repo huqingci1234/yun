@@ -31,7 +31,9 @@
         "搜索/分类/详情/播放"
       ],
       "license_status": "repository_license_not_detected",
-      "conversion_status": "pending"
+      "conversion_status": "pending",
+      "id": "xiyun-aggregate",
+      "api_status": "catalog_only"
     },
     {
       "repository": "shenjh2023/2024tv",
@@ -44,7 +46,9 @@
         "夸克/UC/115驱动"
       ],
       "license_status": "repository_license_not_detected",
-      "conversion_status": "pending"
+      "conversion_status": "pending",
+      "id": "muppet-4k",
+      "api_status": "catalog_only"
     },
     {
       "repository": "tian881020/tvbox-config",
@@ -59,7 +63,9 @@
         "多站免登录夸克 Spider"
       ],
       "license_status": "repository_license_not_detected",
-      "conversion_status": "pending"
+      "conversion_status": "pending",
+      "id": "tian881020-quark",
+      "api_status": "catalog_only"
     },
     {
       "repository": "tushen6/Tomorrow",
@@ -72,7 +78,9 @@
         "网盘聚合搜索与播放解析"
       ],
       "license_status": "repository_license_not_detected",
-      "conversion_status": "pending"
+      "conversion_status": "pending",
+      "id": "tomorrow-pan",
+      "api_status": "catalog_only"
     },
     {
       "repository": "Altoirea/API",
@@ -86,7 +94,9 @@
         "网盘免登录直链"
       ],
       "license_status": "not_yet_verified",
-      "conversion_status": "pending"
+      "conversion_status": "pending",
+      "id": "altoirea-api",
+      "api_status": "catalog_only"
     },
     {
       "repository": "tvbw/2026",
@@ -99,11 +109,25 @@
       ],
       "license_status": "not_yet_verified",
       "conversion_status": "pending",
-      "notes": "可能与其他聚合版本存在同源或重复代码，待比对。"
+      "notes": "可能与其他聚合版本存在同源或重复代码，待比对。",
+      "id": "tvbw-4k",
+      "api_status": "catalog_only"
     }
   ],
   "api": {
-    "base_url": null,
-    "note": "Python Spider 需要后端运行环境；静态 JSON 索引本身不执行 Spider。API 地址将在完成适配和部署后补充。"
-  }
+    "mode": "catalog_api_ready_spider_execution_pending",
+    "catalog_base_url": "https://raw.githubusercontent.com/huqingci1234/yun/neon-final/spider/index.json",
+    "runtime_base_url": null,
+    "endpoints": [
+      "/health",
+      "/v1/index",
+      "/v1/sources",
+      "/v1/sources/{source_id}"
+    ],
+    "note": "当前运行服务提供资源目录 JSON API。各第三方 Spider 的搜索、详情、网盘解析和播放动作须逐个完成许可证核验、适配和运行测试后才会开放。"
+  },
+  "qq_groups": [
+    "571111598",
+    "956979768"
+  ]
 }
