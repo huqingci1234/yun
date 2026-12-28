@@ -39,4 +39,6 @@ jobs:
       - name: Compile Python
         run: python -m compileall -q spider/api scripts
       - name: Run API tests
+        env:
+          PYTHONPATH: ${{ github.workspace }}
         run: pytest -q tests/spider
