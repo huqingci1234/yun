@@ -33,7 +33,11 @@
       "license_status": "repository_license_not_detected",
       "conversion_status": "pending",
       "id": "xiyun-aggregate",
-      "api_status": "catalog_only"
+      "api_status": "catalog_only",
+      "upstream_default_branch": "main",
+      "upstream_pushed_at": "2026-12-28T09:23:53Z",
+      "upstream_html_url": "https://github.com/xiyunCREEKCLOUD/xiyun",
+      "metadata_check": "ok"
     },
     {
       "repository": "shenjh2023/2024tv",
@@ -48,7 +52,11 @@
       "license_status": "repository_license_not_detected",
       "conversion_status": "pending",
       "id": "muppet-4k",
-      "api_status": "catalog_only"
+      "api_status": "catalog_only",
+      "upstream_default_branch": "main",
+      "upstream_pushed_at": "2026-12-28T15:20:29Z",
+      "upstream_html_url": "https://github.com/shenjh2023/2024tv",
+      "metadata_check": "ok"
     },
     {
       "repository": "tian881020/tvbox-config",
@@ -65,7 +73,11 @@
       "license_status": "repository_license_not_detected",
       "conversion_status": "pending",
       "id": "tian881020-quark",
-      "api_status": "catalog_only"
+      "api_status": "catalog_only",
+      "upstream_default_branch": "main",
+      "upstream_pushed_at": "2026-12-28T22:28:34Z",
+      "upstream_html_url": "https://github.com/tian881020/tvbox-config",
+      "metadata_check": "ok"
     },
     {
       "repository": "tushen6/Tomorrow",
@@ -80,7 +92,11 @@
       "license_status": "repository_license_not_detected",
       "conversion_status": "pending",
       "id": "tomorrow-pan",
-      "api_status": "catalog_only"
+      "api_status": "catalog_only",
+      "upstream_default_branch": "master",
+      "upstream_pushed_at": "2026-11-25T13:24:19Z",
+      "upstream_html_url": "https://github.com/tushen6/Tomorrow",
+      "metadata_check": "ok"
     },
     {
       "repository": "Altoirea/API",
@@ -96,7 +112,11 @@
       "license_status": "not_yet_verified",
       "conversion_status": "pending",
       "id": "altoirea-api",
-      "api_status": "catalog_only"
+      "api_status": "catalog_only",
+      "upstream_default_branch": "main",
+      "upstream_pushed_at": "2026-12-28T16:28:44Z",
+      "upstream_html_url": "https://github.com/Altoirea/API",
+      "metadata_check": "ok"
     },
     {
       "repository": "tvbw/2026",
@@ -111,7 +131,11 @@
       "conversion_status": "pending",
       "notes": "可能与其他聚合版本存在同源或重复代码，待比对。",
       "id": "tvbw-4k",
-      "api_status": "catalog_only"
+      "api_status": "catalog_only",
+      "upstream_default_branch": "main",
+      "upstream_pushed_at": "2026-12-29T00:50:17Z",
+      "upstream_html_url": "https://github.com/tvbw/2026",
+      "metadata_check": "ok"
     }
   ],
   "api": {
