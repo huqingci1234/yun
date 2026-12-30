@@ -3,9 +3,9 @@
   "schema_version": "1.0.0",
   "repository": "https://github.com/huqingci1234/yun",
   "branch": "neon-final",
-  "updated_at": "2026-12-28",
+  "updated_at": "2026-12-30",
   "status": "source_catalog_initialized_conversion_pending",
-  "description": "公开 Python Spider 来源索引。后续逐个核验、转换并发布统一 JSON API；当前条目是上游源码索引，不代表已经转换或运行验证。",
+  "description": "兼容 TVBox Python Spider sites 导入格式；sites 中 api 指向上游 Python Spider 源文件。实际可用性取决于客户端 Python Spider 运行环境及上游站点状态。",
   "contact": {
     "qq_groups": [
       "571111598",
@@ -153,5 +153,84 @@
   "qq_groups": [
     "571111598",
     "956979768"
+  ],
+  "sites": [
+    {
+      "key": "xiyun-aggregate",
+      "name": "小云网盘聚合",
+      "type": 3,
+      "api": "https://raw.githubusercontent.com/xiyunCREEKCLOUD/xiyun/main/py/%E7%BD%91%E7%9B%98%E6%90%9C%E7%B4%A2.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "changeable": 1,
+      "ext": {}
+    },
+    {
+      "key": "muppet-4k",
+      "name": "木偶4K",
+      "type": 3,
+      "api": "https://raw.githubusercontent.com/shenjh2023/2024tv/main/py/%E6%9C%A8%E5%81%B64k.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "changeable": 1,
+      "ext": {}
+    },
+    {
+      "key": "tian881020-quark",
+      "name": "多站免登录夸克",
+      "type": 3,
+      "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/miandenglu_quark.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "changeable": 1,
+      "ext": {}
+    },
+    {
+      "key": "tomorrow-pan",
+      "name": "心跳盘搜",
+      "type": 3,
+      "api": "https://raw.githubusercontent.com/tushen6/Tomorrow/master/py/%E5%BF%83%E8%B7%B3%E7%9B%98%E6%90%9C.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "changeable": 1,
+      "ext": {}
+    },
+    {
+      "key": "altoirea-qupan",
+      "name": "趣盘搜索",
+      "type": 3,
+      "api": "https://raw.githubusercontent.com/Altoirea/API/main/Py-Online/tv/20261120.030331/qupan.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "changeable": 1,
+      "ext": {}
+    },
+    {
+      "key": "altoirea-pansou",
+      "name": "盘搜聚合",
+      "type": 3,
+      "api": "https://raw.githubusercontent.com/Altoirea/API/main/Py-Online/tv/20261120.030331/pansou.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "changeable": 1,
+      "ext": {}
+    },
+    {
+      "key": "tvbw-4k",
+      "name": "TVBW 4K专区",
+      "type": 3,
+      "api": "https://raw.githubusercontent.com/tvbw/2026/main/4K%E4%B8%93%E5%8C%BA.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "changeable": 1,
+      "ext": {}
+    }
   ]
 }
