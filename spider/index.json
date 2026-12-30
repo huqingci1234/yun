@@ -54,7 +54,7 @@
       "id": "muppet-4k",
       "api_status": "catalog_only",
       "upstream_default_branch": "main",
-      "upstream_pushed_at": "2026-12-29T21:03:59Z",
+      "upstream_pushed_at": "2026-12-29T22:58:56Z",
       "upstream_html_url": "https://github.com/shenjh2023/2024tv",
       "metadata_check": "ok"
     },
@@ -133,7 +133,7 @@
       "id": "tvbw-4k",
       "api_status": "catalog_only",
       "upstream_default_branch": "main",
-      "upstream_pushed_at": "2026-12-29T12:58:32Z",
+      "upstream_pushed_at": "2026-12-30T00:25:54Z",
       "upstream_html_url": "https://github.com/tvbw/2026",
       "metadata_check": "ok"
     }
