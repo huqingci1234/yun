@@ -1,0 +1,254 @@
+{
+  "urls": [
+    {
+      "name": "初忆接口",
+      "url": "https://cnb.cool/cineyore/tvbox/-/git/raw/main/api.json",
+      "kind": "tvbox"
+    },
+    {
+      "name": "肥鱼单仓",
+      "url": "https://movie.66608880.xyz/tvbox/config.json",
+      "kind": "tvbox"
+    },
+    {
+      "name": "肥鱼单仓备用",
+      "url": "https://tvbox.890.loc.cc/tvbox/config.json",
+      "kind": "tvbox"
+    },
+    {
+      "name": "摸鱼",
+      "url": "http://www.y456y.com",
+      "kind": "tvbox"
+    },
+    {
+      "name": "摸鱼备用",
+      "url": "http://fish.y456y.com",
+      "kind": "tvbox"
+    },
+    {
+      "name": "潇洒",
+      "url": "https://9877.kstore.space/sun.json",
+      "kind": "tvbox"
+    },
+    {
+      "name": "牛二",
+      "url": "https://9280.kstore.vip/aiwex.json",
+      "kind": "tvbox"
+    },
+    {
+      "name": "牛二备用",
+      "url": "https://9280.kstore.vip/newwex.json",
+      "kind": "tvbox"
+    },
+    {
+      "name": "饭太硬",
+      "url": "http://www.饭太硬.cc/tv",
+      "kind": "tvbox"
+    },
+    {
+      "name": "饭太硬备用",
+      "url": "https://0.wudaozhe.net/tvbox/饭太硬2线.json",
+      "kind": "tvbox"
+    },
+    {
+      "name": "嗷呜",
+      "url": "https://9763.kstore.vip/aowu.json",
+      "kind": "tvbox"
+    },
+    {
+      "name": "牛马线路",
+      "url": "https://nn.4688888.xyz/common.json",
+      "kind": "tvbox"
+    },
+    {
+      "name": "小盒子",
+      "url": "http://xhztv.top/xhz",
+      "kind": "tvbox"
+    },
+    {
+      "name": "心魔",
+      "url": "https://gh-proxy.com/raw.githubusercontent.com/yw88075/tvbox/main/yw.json",
+      "kind": "tvbox"
+    },
+    {
+      "name": "林中小屋",
+      "url": "https://8815.kstore.vip/tvbox/geek.webp",
+      "kind": "tvbox"
+    },
+    {
+      "name": "easy",
+      "url": "https://15318.kstore.space/easy.jpg",
+      "kind": "tvbox"
+    },
+    {
+      "name": "天神",
+      "url": "https://gh-proxy.com/https://raw.githubusercontent.com/IY-CPU/IY/main/%E5%A4%A9%E7%A5%9EIY.json",
+      "kind": "tvbox"
+    },
+    {
+      "name": "肥猫",
+      "url": "https://0.wudaozhe.net/tvbox/肥猫.json",
+      "kind": "tvbox"
+    },
+    {
+      "name": "菜妮丝",
+      "url": "https://tv.菜妮丝.top",
+      "kind": "tvbox"
+    },
+    {
+      "name": "老张",
+      "url": "https://zhangqun1818.serv00.net/zq/api.json",
+      "kind": "tvbox"
+    },
+    {
+      "name": "easytv",
+      "url": "https://15318.kstore.space/easytv.jpg",
+      "kind": "tvbox"
+    },
+    {
+      "name": "xiaobaivip4k",
+      "url": "https://cnb.cool/xbvip666/vip/-/git/raw/main/xiaobaivip4k.json",
+      "kind": "tvbox"
+    },
+    {
+      "name": "哈蜜瓜动漫线",
+      "url": "https://py.fcapp.indevs.in/up/py-config-20261127-235856.json",
+      "kind": "tvbox"
+    },
+    {
+      "name": "gh-proxy-韩老魔",
+      "url": "https://gh-proxy.org/https://raw.githubusercontent.com/niubihu1/tvbox/main/1.json",
+      "kind": "tvbox"
+    },
+    {
+      "name": "movie.66608880.xyz",
+      "url": "https://movie.66608880.xyz/TVBOXJM/",
+      "kind": "tvbox"
+    },
+    {
+      "name": "ok线路",
+      "url": "https://raw.liucn.cc/box/m.json",
+      "kind": "tvbox"
+    },
+    {
+      "name": "wenge",
+      "url": "http://wenge168.cn/tvbox.php",
+      "kind": "tvbox"
+    },
+    {
+      "name": "健康家用",
+      "url": "https://gitlab.com/noimank/tvbox/-/raw/main/tvbox1.json",
+      "kind": "tvbox"
+    },
+    {
+      "name": "嗷呜2",
+      "url": "https://0.wudaozhe.net/tvbox/嗷呜.json",
+      "kind": "tvbox"
+    },
+    {
+      "name": "夏夏影视",
+      "url": "https://11405.kstore.space/xiaye/qk4k.json",
+      "kind": "tvbox"
+    },
+    {
+      "name": "小马",
+      "url": "https://szyyds.cn/tv/x.json",
+      "kind": "tvbox"
+    },
+    {
+      "name": "枝枝影视线路",
+      "url": "https://py.fcapp.indevs.in/up/py-config-20261127-173204.json",
+      "kind": "tvbox"
+    },
+    {
+      "name": "潇洒综合",
+      "url": "https://qist.wyfc.qzz.io/xiaosa/api.json",
+      "kind": "tvbox"
+    },
+    {
+      "name": "玄骨cnb备份",
+      "url": "https://cnb.cool/ayrjk/tvbox/-/git/raw/main/api.json",
+      "kind": "tvbox"
+    },
+    {
+      "name": "盒子迷",
+      "url": "https://盒子迷.top/禁止贩卖",
+      "kind": "tvbox"
+    },
+    {
+      "name": "祈愿",
+      "url": "http://xr.cmvip.cn",
+      "kind": "tvbox"
+    },
+    {
+      "name": "青柠街口",
+      "url": "https://gh-proxy.com/raw.githubusercontent.com/cluntop/tvbox/main/aa.json",
+      "kind": "tvbox"
+    },
+    {
+      "name": "韩剧TV线",
+      "url": "https://py.fcapp.indevs.in/up/py-config-20261128-061141.json",
+      "kind": "tvbox"
+    },
+    {
+      "name": "香雅情",
+      "url": "https://gh-proxy.com/https://raw.githubusercontent.com/xyq254245/xyqonlinerule/main/XYQTVBox.json",
+      "kind": "tvbox"
+    },
+    {
+      "name": "初忆猫源",
+      "url": "https://cnb.cool/cineyore/tvbox/-/git/raw/main/cat/index.js.md5",
+      "kind": "cat"
+    },
+    {
+      "name": "潇洒猫源",
+      "url": "https://xiaosage.361123.xyz/index.js.md5",
+      "kind": "cat"
+    },
+    {
+      "name": "牛二猫源",
+      "url": "https://9280.kstore.vip/cat/index.js.md5",
+      "kind": "cat"
+    },
+    {
+      "name": "牛马猫源",
+      "url": "https://raw.giteeusercontent.com/iwueiqwuei/dsvfbgnh/raw/master/cat/index.js.md5",
+      "kind": "cat"
+    },
+    {
+      "name": "豆儿猫源",
+      "url": "https://woleigedouer:woleigedouer@catpaw.douer.me/index.js.md5",
+      "kind": "cat"
+    },
+    {
+      "name": "Y佬猫源",
+      "url": "https://gh-proxy.com/https://raw.githubusercontent.com/Yswag/xptv-extensions/refs/heads/jstv/index.js.md5",
+      "kind": "cat"
+    },
+    {
+      "name": "唐三接口",
+      "url": "https://gh-proxy.org/https://raw.githubusercontent.com/ggrrttyyiii/CatVodSpider/refs/heads/main/json/demo.json",
+      "kind": "cat"
+    },
+    {
+      "name": "L佬猫源",
+      "url": "https://gh-proxy.com/https://raw.githubusercontent.com/Darklessing/catvod/refs/heads/main/lmentor/index.js.md5",
+      "kind": "cat"
+    },
+    {
+      "name": "沐猫源",
+      "url": "https://gh-proxy.com/https://raw.githubusercontent.com/aaaaa2780009/cat-bundle/main/cat/index.js.md5",
+      "kind": "cat"
+    },
+    {
+      "name": "cat.iamcy.cc.cd",
+      "url": "https://cat.iamcy.cc.cd/index.js.md5",
+      "kind": "cat"
+    },
+    {
+      "name": "gh-proxy.org",
+      "url": "https://gh-proxy.org/https://raw.githubusercontent.com/woleigedouer/CatPawOpen/main/dist/index.js.md5",
+      "kind": "cat"
+    }
+  ]
+}
