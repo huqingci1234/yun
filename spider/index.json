@@ -35,7 +35,7 @@
       "id": "xiyun-aggregate",
       "api_status": "catalog_only",
       "upstream_default_branch": "main",
-      "upstream_pushed_at": "2026-12-29T13:28:43Z",
+      "upstream_pushed_at": "2026-12-30T12:17:27Z",
       "upstream_html_url": "https://github.com/xiyunCREEKCLOUD/xiyun",
       "metadata_check": "ok"
     },
@@ -54,7 +54,7 @@
       "id": "muppet-4k",
       "api_status": "catalog_only",
       "upstream_default_branch": "main",
-      "upstream_pushed_at": "2026-12-29T22:58:56Z",
+      "upstream_pushed_at": "2026-12-30T13:30:48Z",
       "upstream_html_url": "https://github.com/shenjh2023/2024tv",
       "metadata_check": "ok"
     },
@@ -114,7 +114,7 @@
       "id": "altoirea-api",
       "api_status": "catalog_only",
       "upstream_default_branch": "main",
-      "upstream_pushed_at": "2026-12-29T17:09:24Z",
+      "upstream_pushed_at": "2026-12-30T21:15:15Z",
       "upstream_html_url": "https://github.com/Altoirea/API",
       "metadata_check": "ok"
     },
@@ -133,7 +133,7 @@
       "id": "tvbw-4k",
       "api_status": "catalog_only",
       "upstream_default_branch": "main",
-      "upstream_pushed_at": "2026-12-30T00:25:54Z",
+      "upstream_pushed_at": "2026-12-30T13:23:03Z",
       "upstream_html_url": "https://github.com/tvbw/2026",
       "metadata_check": "ok"
     }
