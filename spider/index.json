@@ -54,7 +54,7 @@
       "id": "muppet-4k",
       "api_status": "catalog_only",
       "upstream_default_branch": "main",
-      "upstream_pushed_at": "2026-12-30T13:30:48Z",
+      "upstream_pushed_at": "2026-12-31T13:46:08Z",
       "upstream_html_url": "https://github.com/shenjh2023/2024tv",
       "metadata_check": "ok"
     },
@@ -114,7 +114,7 @@
       "id": "altoirea-api",
       "api_status": "catalog_only",
       "upstream_default_branch": "main",
-      "upstream_pushed_at": "2026-12-30T21:15:15Z",
+      "upstream_pushed_at": "2026-12-31T18:37:31Z",
       "upstream_html_url": "https://github.com/Altoirea/API",
       "metadata_check": "ok"
     },
